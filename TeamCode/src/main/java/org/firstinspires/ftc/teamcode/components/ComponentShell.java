@@ -25,6 +25,7 @@ public class ComponentShell {
     public Detector detector;
     public Shooter shooter;
     public Turret turret;
+    public FlowerIntake flowerIntake;
     public Limelight limelight;
     public enum Alliance {
         BLUE,
@@ -42,24 +43,26 @@ public class ComponentShell {
         this.intake = new Intake(hwm);
         this.through = new Throughput(hwm);
         this.gate = new Gate(hwm);
-        //this.detector = new Detector(hwm);
+        this.detector = new Detector(hwm);
         this.turret = new Turret(hwm, this);
         this.shooter = new Shooter(hwm, this);
+        this.flowerIntake = new FlowerIntake(hwm);
     }
 
     @SuppressLint("SuspiciousIndentation")
     public void update() {
 
         //limelight.update();
-        //telemetryM.addData("detecting: ", detector.findBallNum());
+        telemetryM.addData("detecting: ", detector.findBallNum());
         telemetryM.addData("Pos= ", follower.pose());
         telemetryM.addData("al: ", alliance);
 
         intake.update();
         through.update();
-        //detector.update();
+        detector.update();
         turret.update();
         shooter.update();
+        flowerIntake.update();
     }
 
     public void updateTeleop(Gamepad gamepad1, Gamepad gamepad2) {
@@ -68,19 +71,14 @@ public class ComponentShell {
             if (gamepad2.left_bumper) {
                 intake.state = Intake.intakeState.TAKE_OUT;
                 through.state = Throughput.throughState.OUT_THROUGH;
-            /*if (detector.findBallNum() < 2) {
-            }
-            else {
-                through.state = Throughput.throughState.STATIC_THROUGH;
-            }*/
             } else if (gamepad2.left_trigger > 0.2) {
                 intake.state = Intake.intakeState.TAKE_IN;
-                through.state = Throughput.throughState.IN_THROUGH;
-            /*if (detector.findBallNum() < 2) {
-            }
-            else {
-                through.state = Throughput.throughState.STATIC_THROUGH;
-            }*/
+                if (detector.findBallNum() < 2) {
+                    through.state = Throughput.throughState.IN_THROUGH;
+                }
+                else {
+                    through.state = Throughput.throughState.STATIC_THROUGH;
+                }
             } else {
                 intake.state = Intake.intakeState.TAKE_STATIC;
                 through.state = Throughput.throughState.STATIC_THROUGH;
@@ -90,6 +88,14 @@ public class ComponentShell {
                 gate.openGate();
             } else {
                 gate.closeGate();
+            }
+
+
+            if (gamepad2.bWasPressed()) {
+                flowerIntake.state = FlowerIntake.FlowerState.BLOCK;
+            }
+            else if (gamepad2.aWasPressed()) {
+                flowerIntake.state = FlowerIntake.FlowerState.FLOWER;
             }
 
             /*/ OVERRIDES:
@@ -132,6 +138,17 @@ public class ComponentShell {
                 gate.openGate();
             } else {
                 gate.closeGate();
+            }
+
+
+            if (gamepad1.bWasPressed()) {
+                flowerIntake.state = FlowerIntake.FlowerState.BLOCK;
+            }
+            else if (gamepad1.aWasPressed()) {
+                flowerIntake.state = FlowerIntake.FlowerState.FLOWER;
+            }
+            else if (gamepad1.yWasPressed()) {
+                flowerIntake.state = FlowerIntake.FlowerState.UP;
             }
         }
     }

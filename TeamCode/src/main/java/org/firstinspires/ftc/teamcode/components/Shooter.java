@@ -20,6 +20,7 @@ public class Shooter {
     private double kf;
     public double overrideOffset = 0;
     private double prevV = 0;
+    private double prevVTarget = 0;
     public Shooter(HardwareMap hwm, ComponentShell comps){
         this.hardwareMap = hwm;
         this.shooter = hardwareMap.get(DcMotorEx.class, "shooter");
@@ -72,10 +73,10 @@ public class Shooter {
          */
         if ((2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
                 * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX - Constants.Field.DELTA_HEIGHT) > 0)) {
-            double targetV = Math.sqrt((-Constants.Field.GRAV_ACC * deltaX * deltaX) / (2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
+            v = Math.sqrt((-Constants.Field.GRAV_ACC * deltaX * deltaX) / (2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
                     * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.AIR_RES_COMP_MULT;
 
-
+            /*
             double targetAngle = Math.atan2(hivePos.y() - comps.follower.pose().y(), hivePos.x() - comps.follower.pose().x());
             double targetVX = Math.cos(alpha) * targetV;
             double targetVY = Math.sin(alpha) * targetV;
@@ -85,11 +86,29 @@ public class Shooter {
             double vXX = targetVXX - comps.follower.velocity().vx * 0.0254;
             double vXY = targetVXY - comps.follower.velocity().vy * 0.0254;
 
-            v = Math.sqrt(vXX * vXX + vXY * vXY + targetVY * targetVY) + overrideOffset;
+            v = Math.sqrt(vXX * vXX + vXY * vXY + targetVY * targetVY) + overrideOffset;*/
             prevV = v;
         }
-        double shooterVel = pid.calculate(toTicksPerSec(v), toTicksPerSec(v) - shooter.getVelocity());
-        comps.telemetryM.addData("targetV: ", toTicksPerSec(v));
+        double deltaTime = deltaX / (v * Math.cos(alpha));
+        Pose targetPos = new Pose(hivePos.x() - comps.follower.velocity().vx * deltaTime, hivePos.y() - comps.follower.velocity().vy * deltaTime);
+        // WE THEN SHIFT THE TARGETPOS WITH THE CALCULATED TIME SO WE CAN CALC IT AGAIN BUT WITH SOTM
+
+        double deltaXNew = Math.sqrt((comps.follower.pose().x() - targetPos.x()) * (comps.follower.pose().x() - targetPos.x())
+                + (comps.follower.pose().y() - targetPos.y()) * (comps.follower.pose().y() - targetPos.y())) * 0.0254;
+
+        double targetV = prevVTarget;
+        // SOTM SHIII
+        if ((2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
+                * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaXNew - Constants.Field.DELTA_HEIGHT) > 0)) {
+            targetV = Math.sqrt((-Constants.Field.GRAV_ACC * deltaXNew * deltaXNew) / (2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
+                    * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaXNew - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.AIR_RES_COMP_MULT;
+            prevV = targetV;
+        }
+
+
+        double shooterVel = pid.calculate(toTicksPerSec(targetV), toTicksPerSec(targetV) - shooter.getVelocity());
+        comps.telemetryM.addData("targetV: ", toTicksPerSec(targetV));
+        comps.telemetryM.addData("Shooter calc: ", shooterVel);
         shooter.setVelocity(shooterVel);
         comps.telemetryM.addData("currentV: ", shooter.getVelocity());
 

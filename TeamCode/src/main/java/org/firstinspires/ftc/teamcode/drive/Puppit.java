@@ -39,6 +39,8 @@ public class Puppit extends OpMode {
     public static double SHOOTER_SPEED = 0;
     public static double TURRET_A_SPEED = 0;
     public static double TURRET_B_SPEED = 0;
+    public static double FLOWER_POS_LEFT = 0;
+    public static double FLOWER_POS_RIGHT = 0;
 
 
     @SuppressLint("SuspiciousIndentation")
@@ -67,6 +69,8 @@ public class Puppit extends OpMode {
         Comps.shooter.shooter.setVelocity(SHOOTER_SPEED);
         Comps.turret.turretLeft.setPower(TURRET_A_SPEED);
         Comps.turret.turretRight.setPower(TURRET_B_SPEED);
+        Comps.flowerIntake.flowerLeft.setPosition(FLOWER_POS_LEFT);
+        Comps.flowerIntake.flowerRight.setPosition(FLOWER_POS_RIGHT);
 
         telemetryM.addData("Intake: ", INTAKE_POWER);
         telemetryM.addData("Through: ", THROUGH_POWER);
