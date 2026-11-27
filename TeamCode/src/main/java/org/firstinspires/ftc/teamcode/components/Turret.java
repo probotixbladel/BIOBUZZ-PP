@@ -23,10 +23,6 @@ public class Turret {
     private double kp;
     private double kd;
     private double kf;
-    private double prevV = 0;
-    private double oldAngle;
-    private boolean movePos = false;
-    private boolean moveNeg = false;
 
 
     public Turret(HardwareMap hwm, ComponentShell comps) {
@@ -43,7 +39,6 @@ public class Turret {
         rightOffset = wrap360(Constants.Turret.ENC_DIR_RIGHT * anIn_Right.getVoltage() / anIn_Right.getMaxVoltage() * 360.0);
         leftOffset  = wrap360(Constants.Turret.ENC_DIR_LEFT * anIn_Left.getVoltage() / anIn_Left.getMaxVoltage() * 360.0);
         pid = Controller.pid(kp, 0, kd).plus(Controller.proportionalFeedforward(kf));
-        this.oldAngle = Constants.Turret.ZERO_OFFSET;
     }
 
     public void update() {
@@ -73,44 +68,13 @@ public class Turret {
                 hivePos = Constants.Field.HIVE_POS_RED_DOWN;
             }
         }
-        double deltaX = Math.sqrt((comps.follower.pose().x() - hivePos.x()) * (comps.follower.pose().x() - hivePos.x())
-                + (comps.follower.pose().y() - hivePos.y()) * (comps.follower.pose().y() - hivePos.y())) * 0.0254;
-
-        double alpha = Math.toRadians(Constants.Shooter.SHOOTER_ANGLE);
-        double targetV = prevV;
-        if ((2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
-                * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX - Constants.Field.DELTA_HEIGHT) > 0)) {
-            targetV = Math.sqrt((-Constants.Field.GRAV_ACC * deltaX * deltaX) / (2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
-                    * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.AIR_RES_COMP_MULT;
-            prevV = targetV;
-        } // SOURCE: SEE SHOOTER
-        double deltaTime = deltaX / (targetV * Math.cos(alpha));
-        Pose targetPos = new Pose(hivePos.x() - comps.follower.velocity().vx * deltaTime, hivePos.y() - comps.follower.velocity().vy * deltaTime);
-        // WE MOVE THE TARGETPOS BASED ON THE SHOOT TIME SO WE CAN SOTM
-
+        Pose vectorV = comps.shooter.getVVector();
+        Pose targetPose = new Pose(comps.follower.pose().x() + vectorV.x(), comps.follower.pose().y() + vectorV.y());
         // WE NORMALIZE ALL ANGLES SO ITS LOCAL TO THE ROBOTS ROTATION AND START AT MINANGLE SO IT CANT MATHEMATICALLY TURN FROM MIN TO MAX AND VICE VERSA
-        double currentAngle = wrap360(wheelPosition(anIn_Right, anIn_Left) - Constants.Turret.MIN_ANGLE);
-        if ((currentAngle < 10 && oldAngle > 350) || movePos) {
-            movePos = true;
-            if (currentAngle > 350) {
-                movePos = false;
-            }
-            else {
-                currentAngle += 360;
-            }
-        }
-        else if ((currentAngle > 350 && oldAngle < 10) || moveNeg) {
-            moveNeg = true;
-            if (currentAngle < 10) {
-                moveNeg = false;
-            }
-            else {
-            currentAngle -= 360;
-            }
-        }
-        oldAngle = currentAngle;
-        double targetAngle = 0;
-        targetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(targetPos.y() - pose.y(), targetPos.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE);
+        double currentAngle = getAngle(anIn_Right, anIn_Left) - Constants.Turret.MIN_ANGLE;
+        double testTargetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(hivePos.y() - pose.y(), hivePos.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE) - 360;
+        double targetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(targetPose.y() - pose.y(), targetPose.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE) - 360;
+        comps.telemetryM.addData("Difference new -oldangle", targetAngle - testTargetAngle);
         double maxNorm = wrap360(wrap360(Constants.Turret.MAX_ANGLE) - Constants.Turret.MIN_ANGLE);
         comps.telemetryM.addData("turretAngle: ", currentAngle);
         comps.telemetryM.addData("targeRel: ", targetAngle);
@@ -132,20 +96,25 @@ public class Turret {
         turretLeft.setPower(calc * leftScale);
     }
 
-    private double wheelPosition(AnalogInput rightIn, AnalogInput leftIn){
-        /*double right = wrap360(Constants.Turret.ENC_DIR_RIGHT * rightIn.getVoltage() / rightIn.getMaxVoltage() * 360.0 - rightOffset);
-        double left  = wrap360(Constants.Turret.ENC_DIR_LEFT * leftIn.getVoltage() / leftIn.getMaxVoltage() * 360.0 - leftOffset);
-        double D = wrap180(left - right);
-        double alphaCoarse = 1 / (Constants.Turret.RATIO_LEFT - Constants.Turret.RATIO_RIGHT) * D;
-        double m = Math.round((Constants.Turret.RATIO_LEFT * alphaCoarse - left) / 360);
-        double alpha = (left + 360 * m) / Constants.Turret.RATIO_LEFT;
-        return alpha;// + Math.toDegrees(comps.follower.pose().heading()) + Constants.Turret.ZERO_OFFSET; // TODO: l + robot + min + origin = */
+    private double getAngle(AnalogInput rightIn, AnalogInput leftIn) {
+        double right = wrapC(Constants.Turret.ENC_DIR_RIGHT * rightIn.getVoltage() / rightIn.getMaxVoltage() - Constants.Turret.ZERO_OFFSET_RIGHT);
+        double left = wrapC(Constants.Turret.ENC_DIR_LEFT * leftIn.getVoltage() / leftIn.getMaxVoltage() - Constants.Turret.ZERO_OFFSET_LEFT);
 
-        // fuck you im just doing the left encoder
-        double left = wrap180(Constants.Turret.ENC_DIR_LEFT * leftIn.getVoltage() / leftIn.getMaxVoltage() * 360.0 - leftOffset);
-        return left / Constants.Turret.RATIO_LEFT + Constants.Turret.ZERO_OFFSET;   // turret degrees, robot-relative
+        double denom = Constants.Turret.RATIO_RIGHT - Constants.Turret.RATIO_LEFT;
+        double coarse = wrapC(right - left) / denom;
+
+        double n = Math.round(coarse * Constants.Turret.RATIO_RIGHT - right);
+        double turns = (n + right) / Constants.Turret.RATIO_RIGHT;
+        return turns * 360;
     }
 
+    private double wrap01(double val) {
+        return val - Math.floor(val);
+    }
+
+    private double wrapC(double val) {
+        return val - Math.round(val);
+    }
     private double wrap180(double angle) {
         double a = angle % 360;
         if (a > 180) return a - 360;

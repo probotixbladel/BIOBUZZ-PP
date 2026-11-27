@@ -56,6 +56,7 @@ public class ComponentShell {
         telemetryM.addData("detecting: ", detector.findBallNum());
         telemetryM.addData("Pos= ", follower.pose());
         telemetryM.addData("al: ", alliance);
+        telemetryM.addData("Vx", follower.velocity().vx);
 
         intake.update();
         through.update();

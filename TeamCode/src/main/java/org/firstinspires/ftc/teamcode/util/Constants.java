@@ -36,8 +36,9 @@ public class Constants {
     @Configurable
     public static class Shooter {
         public static final double TICKS_PER_REV = 28;
-        public static double SHOOTER_ANGLE = 75;
-        public static double AIR_RES_COMP_MULT = 4.8;
+        public static double SHOOTER_ANGLE = 73;
+        public static double AIR_RES_COMP_MULT = 5;
+        public static double SOTM_MULT = 4.5; // Random ahh multiplier this piece of shit needs smh
         public static double FLYWHEEL_RADIUS = 0.1;
         public static double P = 20;
         public static double D = 0.5;
@@ -49,13 +50,15 @@ public class Constants {
     @Configurable
     public static class Turret {
         public static double ENC_DIR_LEFT = -1;
-        public static double ENC_DIR_RIGHT = 1; // might be wrong but idgaf
-        public static double MIN_ANGLE = 136;          // soft limits, degrees, robot-relative (0 = facing front)
-        public static double MAX_ANGLE = 489;
+        public static double ENC_DIR_RIGHT = -1;
+        public static double MIN_ANGLE = 135;          // robot-relative (0 = facing front)
+        public static double MAX_ANGLE = 495;
         public static double ZERO_OFFSET = 180; // this shi is measured
+        public static double ZERO_OFFSET_RIGHT = -0.232;
+        public static double ZERO_OFFSET_LEFT = -0.108;
 
-        public static final double RATIO_RIGHT = 5.0 / 6.0; // if turret moves 5 times encoder moves 6
-        public static final double RATIO_LEFT = 4.0 / 5.0;
+        public static final double RATIO_RIGHT = 12.0 / 15.0; // enc/turret
+        public static final double RATIO_LEFT = 10.0 / 12.0;
         public static double P = 0.005;
         public static double D = 0.0001;
         public static double F = 0.00025;
@@ -65,11 +68,11 @@ public class Constants {
     @Configurable
     public static class Field {
         public static double GRAV_ACC = -9.81;
-        public static double DELTA_HEIGHT = 1.39;
+        public static double DELTA_HEIGHT = 1.35;
         public static Pose HIVE_POS_RED_DOWN = new Pose(57, 54);
         public static Pose HIVE_POS_RED_UP = new Pose(57, 87);
-        public static Pose HIVE_POS_BLUE_DOWN = new Pose(84, 54);
-        public static Pose HIVE_POS_BLUE_UP = new Pose(84, 87);
+        public static Pose HIVE_POS_BLUE_DOWN = new Pose(75, 54);
+        public static Pose HIVE_POS_BLUE_UP = new Pose(95, 87);
     }
 
     @Configurable

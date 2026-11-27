@@ -75,6 +75,7 @@ public class Puppit extends OpMode {
         telemetryM.addData("Intake: ", INTAKE_POWER);
         telemetryM.addData("Through: ", THROUGH_POWER);
         telemetryM.addData("Gate: ", GATE_POS);
+        telemetryM.addData("Vx", Comps.follower.velocity().vx);
         /*telemetryM.addData("Shooter: ", SHOOTER_SPEED);
         telemetryM.addData("Turret a, b: ", new double[]{TURRET_A_SPEED, TURRET_B_SPEED});
         telemetryM.addData("detecting: ", Comps.detector.findBallNum());

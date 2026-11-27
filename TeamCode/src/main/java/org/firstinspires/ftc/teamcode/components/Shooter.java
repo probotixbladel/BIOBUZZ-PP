@@ -20,7 +20,8 @@ public class Shooter {
     private double kf;
     public double overrideOffset = 0;
     private double prevV = 0;
-    private double prevVTarget = 0;
+    private Pose vVector = new Pose(0, 0);
+    private double targetVZ = 0;
     public Shooter(HardwareMap hwm, ComponentShell comps){
         this.hardwareMap = hwm;
         this.shooter = hardwareMap.get(DcMotorEx.class, "shooter");
@@ -57,62 +58,72 @@ public class Shooter {
             }
         }
 
-        double deltaX = Math.sqrt((comps.follower.pose().x() - hivePos.x()) * (comps.follower.pose().x() - hivePos.x())
-                                + (comps.follower.pose().y() - hivePos.y()) * (comps.follower.pose().y() - hivePos.y())) * 0.0254;
+        vVector = calcTargetVelocity(hivePos);
+        double v = Math.sqrt(vVector.x() * vVector.x() + vVector.y() * vVector.y() + targetVZ * targetVZ);
 
-        double alpha = Math.toRadians(Constants.Shooter.SHOOTER_ANGLE);
-        double v = prevV;
-        /*
-        * LUCKY YOU IM GONNA EXPLAIN MY MATH:
-        * -0.5 * G * T^2 + V * SIN(A) * T + DELTA_Y = 0
-        * T = (DELTA_X) / (V * COS(A))
-        * (-G * DELTA_X^2) / (2 * V^2 * COS^2(A)) + (V * SIN(A) * DELTA_X) / (V * COS(A)) + DELTA_Y = 0
-        * -G * DELTA_X^2 = (TAN(A) * DELTA_X - DELTA_Y) * 2 * V^2 * COS^2(A)
-        * SOOOOOO
-        * V = SQRT((-G * DELTA_X^2) / (2 * COS^2(A)(TAN(A) * DELTA_X - DELTA_Y)))
-         */
-        if ((2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
-                * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX - Constants.Field.DELTA_HEIGHT) > 0)) {
-            v = Math.sqrt((-Constants.Field.GRAV_ACC * deltaX * deltaX) / (2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
-                    * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.AIR_RES_COMP_MULT;
-
-            /*
-            double targetAngle = Math.atan2(hivePos.y() - comps.follower.pose().y(), hivePos.x() - comps.follower.pose().x());
-            double targetVX = Math.cos(alpha) * targetV;
-            double targetVY = Math.sin(alpha) * targetV;
-            double targetVXX = Math.cos(targetAngle) * targetVX;
-            double targetVXY = Math.sin(targetAngle) * targetVX;
-
-            double vXX = targetVXX - comps.follower.velocity().vx * 0.0254;
-            double vXY = targetVXY - comps.follower.velocity().vy * 0.0254;
-
-            v = Math.sqrt(vXX * vXX + vXY * vXY + targetVY * targetVY) + overrideOffset;*/
-            prevV = v;
-        }
-        double deltaTime = deltaX / (v * Math.cos(alpha));
-        Pose targetPos = new Pose(hivePos.x() - comps.follower.velocity().vx * deltaTime, hivePos.y() - comps.follower.velocity().vy * deltaTime);
-        // WE THEN SHIFT THE TARGETPOS WITH THE CALCULATED TIME SO WE CAN CALC IT AGAIN BUT WITH SOTM
-
-        double deltaXNew = Math.sqrt((comps.follower.pose().x() - targetPos.x()) * (comps.follower.pose().x() - targetPos.x())
-                + (comps.follower.pose().y() - targetPos.y()) * (comps.follower.pose().y() - targetPos.y())) * 0.0254;
-
-        double targetV = prevVTarget;
-        // SOTM SHIII
-        if ((2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
-                * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaXNew - Constants.Field.DELTA_HEIGHT) > 0)) {
-            targetV = Math.sqrt((-Constants.Field.GRAV_ACC * deltaXNew * deltaXNew) / (2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
-                    * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaXNew - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.AIR_RES_COMP_MULT;
-            prevV = targetV;
-        }
-
-
-        double shooterVel = pid.calculate(toTicksPerSec(targetV), toTicksPerSec(targetV) - shooter.getVelocity());
-        comps.telemetryM.addData("targetV: ", toTicksPerSec(targetV));
+        double shooterVel = pid.calculate(toTicksPerSec(v), toTicksPerSec(v) - shooter.getVelocity());
+        comps.telemetryM.addData("targetV: ", toTicksPerSec(v));
         comps.telemetryM.addData("Shooter calc: ", shooterVel);
         shooter.setVelocity(shooterVel);
         comps.telemetryM.addData("currentV: ", shooter.getVelocity());
 
     }
+
+    private Pose calcTargetVelocity(Pose hivePos) {
+        double alpha = Math.toRadians(Constants.Shooter.SHOOTER_ANGLE);
+        double deltaX = Math.sqrt((comps.follower.pose().x() - hivePos.x()) * (comps.follower.pose().x() - hivePos.x())
+                + (comps.follower.pose().y() - hivePos.y()) * (comps.follower.pose().y() - hivePos.y())) * 0.0254;
+
+        Pose target1 = findNewPose(deltaX, hivePos);
+        // WE THEN SHIFT THE TARGETPOS WITH THE CALCULATED TIME SO WE CAN CALC IT AGAIN BUT WITH SOTM
+        double deltaX1 = Math.sqrt((comps.follower.pose().x() - target1.x()) * (comps.follower.pose().x() - target1.x())
+                + (comps.follower.pose().y() - target1.y()) * (comps.follower.pose().y() - target1.y())) * 0.0254;
+        Pose target2 = findNewPose(deltaX1, hivePos);
+        double deltaX2 = Math.sqrt((comps.follower.pose().x() - target2.x()) * (comps.follower.pose().x() - target2.x())
+                + (comps.follower.pose().y() - target2.y()) * (comps.follower.pose().y() - target2.y())) * 0.0254;
+        Pose target3 = findNewPose(deltaX2, hivePos);
+        double deltaX3 = Math.sqrt((comps.follower.pose().x() - target3.x()) * (comps.follower.pose().x() - target3.x())
+                + (comps.follower.pose().y() - target3.y()) * (comps.follower.pose().y() - target3.y())) * 0.0254;
+
+        double targetV = prevV;
+        double heading = Math.atan2(target3.y() - comps.follower.pose().y(), target3.x() - comps.follower.pose().x());
+        Pose vVector = new Pose(Math.cos(heading) * targetV, Math.sin(heading) * targetV);
+        targetVZ = Math.sin(alpha) * targetV;
+
+        // SOTM SHIII
+        if ((2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
+                * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX3 - Constants.Field.DELTA_HEIGHT) > 0)) {
+            targetV = Math.sqrt((-Constants.Field.GRAV_ACC * deltaX3 * deltaX3) / (2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
+                    * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX3 - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.AIR_RES_COMP_MULT;
+
+            // SPLIT IT FOR CALC
+            double targetVXY = Math.cos(alpha) * targetV;
+            double targetVX = Math.cos(heading) * targetVXY;
+            double targetVY = Math.sin(heading) * targetVXY;
+            targetVZ = Math.sin(alpha) * targetV;
+
+            vVector = new Pose(targetVX, targetVY);
+
+            prevV = targetV;
+        }
+        return vVector;
+    }
+
+    private Pose findNewPose(double deltaX, Pose lastPos){
+        double alpha = Math.toRadians(Constants.Shooter.SHOOTER_ANGLE);
+        double v = prevV;
+
+        if ((2 * Math.cos(alpha) * Math.cos(alpha)
+                * (Math.tan(alpha) * deltaX - Constants.Field.DELTA_HEIGHT) > 0)) {
+            v = Math.sqrt((-Constants.Field.GRAV_ACC * deltaX * deltaX) / (2 * Math.cos(alpha) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
+                    * (Math.tan(alpha) * deltaX - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.AIR_RES_COMP_MULT;
+            prevV = v;
+        }
+        double deltaTime = deltaX / (v * Math.cos(alpha)) * Constants.Shooter.SOTM_MULT;
+        return new Pose(lastPos.x() - comps.follower.velocity().vx * deltaTime, lastPos.y() - comps.follower.velocity().vy * deltaTime);
+    }
+
+    public Pose getVVector() {return vVector;}
 
     private double toTicksPerSec(double v) {               // m/s
         double wheelRevPerSec =  v / (2 * Math.PI * Constants.Shooter.FLYWHEEL_RADIUS); // radius in m -> rev/s
