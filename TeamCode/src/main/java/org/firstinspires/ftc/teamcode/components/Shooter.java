@@ -94,7 +94,7 @@ public class Shooter {
         if ((2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
                 * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX3 - Constants.Field.DELTA_HEIGHT) > 0)) {
             targetV = Math.sqrt((-Constants.Field.GRAV_ACC * deltaX3 * deltaX3) / (2 * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
-                    * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX3 - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.AIR_RES_COMP_MULT;
+                    * (Math.tan(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE)) * deltaX3 - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.RES_COMP_MULT;
 
             // SPLIT IT FOR CALC
             double targetVXY = Math.cos(alpha) * targetV;
@@ -116,7 +116,7 @@ public class Shooter {
         if ((2 * Math.cos(alpha) * Math.cos(alpha)
                 * (Math.tan(alpha) * deltaX - Constants.Field.DELTA_HEIGHT) > 0)) {
             v = Math.sqrt((-Constants.Field.GRAV_ACC * deltaX * deltaX) / (2 * Math.cos(alpha) * Math.cos(Math.toRadians(Constants.Shooter.SHOOTER_ANGLE))
-                    * (Math.tan(alpha) * deltaX - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.AIR_RES_COMP_MULT;
+                    * (Math.tan(alpha) * deltaX - Constants.Field.DELTA_HEIGHT))) * Constants.Shooter.RES_COMP_MULT;
             prevV = v;
         }
         double deltaTime = deltaX / (v * Math.cos(alpha)) * Constants.Shooter.SOTM_MULT;

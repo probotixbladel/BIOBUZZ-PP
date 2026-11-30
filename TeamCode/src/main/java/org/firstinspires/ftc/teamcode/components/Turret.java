@@ -72,10 +72,10 @@ public class Turret {
         Pose targetPose = new Pose(comps.follower.pose().x() + vectorV.x(), comps.follower.pose().y() + vectorV.y());
         // WE NORMALIZE ALL ANGLES SO ITS LOCAL TO THE ROBOTS ROTATION AND START AT MINANGLE SO IT CANT MATHEMATICALLY TURN FROM MIN TO MAX AND VICE VERSA
         double currentAngle = getAngle(anIn_Right, anIn_Left) - Constants.Turret.MIN_ANGLE;
-        double testTargetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(hivePos.y() - pose.y(), hivePos.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE) - 360;
-        double targetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(targetPose.y() - pose.y(), targetPose.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE) - 360;
+        double testTargetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(hivePos.y() - pose.y(), hivePos.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE);
+        double targetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(targetPose.y() - pose.y(), targetPose.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE);
         comps.telemetryM.addData("Difference new -oldangle", targetAngle - testTargetAngle);
-        double maxNorm = wrap360(wrap360(Constants.Turret.MAX_ANGLE) - Constants.Turret.MIN_ANGLE);
+        double maxNorm = wrap360(wrap360(Constants.Turret.RANGE + Constants.Turret.MIN_ANGLE) - Constants.Turret.MIN_ANGLE);
         comps.telemetryM.addData("turretAngle: ", currentAngle);
         comps.telemetryM.addData("targeRel: ", targetAngle);
         comps.telemetryM.addData("can turret: ", targetAngle < maxNorm);
@@ -105,7 +105,7 @@ public class Turret {
 
         double n = Math.round(coarse * Constants.Turret.RATIO_RIGHT - right);
         double turns = (n + right) / Constants.Turret.RATIO_RIGHT;
-        return turns * 360;
+        return turns * 360 + 360; // Its zero is one turn less than it actually is
     }
 
     private double wrap01(double val) {

@@ -37,8 +37,8 @@ public class Constants {
     public static class Shooter {
         public static final double TICKS_PER_REV = 28;
         public static double SHOOTER_ANGLE = 73;
-        public static double AIR_RES_COMP_MULT = 5;
-        public static double SOTM_MULT = 4.5; // Random ahh multiplier this piece of shit needs smh
+        public static double RES_COMP_MULT = 4.95;
+        public static double SOTM_MULT = 4.4; // Random ahh multiplier this piece of shit needs smh
         public static double FLYWHEEL_RADIUS = 0.1;
         public static double P = 20;
         public static double D = 0.5;
@@ -51,8 +51,8 @@ public class Constants {
     public static class Turret {
         public static double ENC_DIR_LEFT = -1;
         public static double ENC_DIR_RIGHT = -1;
-        public static double MIN_ANGLE = 135;          // robot-relative (0 = facing front)
-        public static double MAX_ANGLE = 495;
+        public static double MIN_ANGLE = 170;          // robot-relative (0 = facing front) [0-360]
+        public static double RANGE = 290;
         public static double ZERO_OFFSET = 180; // this shi is measured
         public static double ZERO_OFFSET_RIGHT = -0.232;
         public static double ZERO_OFFSET_LEFT = -0.108;
@@ -71,8 +71,8 @@ public class Constants {
         public static double DELTA_HEIGHT = 1.35;
         public static Pose HIVE_POS_RED_DOWN = new Pose(57, 54);
         public static Pose HIVE_POS_RED_UP = new Pose(57, 87);
-        public static Pose HIVE_POS_BLUE_DOWN = new Pose(75, 54);
-        public static Pose HIVE_POS_BLUE_UP = new Pose(95, 87);
+        public static Pose HIVE_POS_BLUE_DOWN = new Pose(90, 54);
+        public static Pose HIVE_POS_BLUE_UP = new Pose(85, 87);
     }
 
     @Configurable
