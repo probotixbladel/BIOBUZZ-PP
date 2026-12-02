@@ -19,10 +19,11 @@ public class Throughput {
     public DcMotorEx through;
     private ComponentShell comps;
     public throughState state = throughState.STATIC_THROUGH;
+    public boolean override = false;
     public enum throughState{
         STATIC_THROUGH,
         IN_THROUGH,
-        OUT_THROUGH
+        OUT_THROUGH,
     }
 
     public Throughput(HardwareMap hwm, ComponentShell cmps) {
@@ -34,28 +35,28 @@ public class Throughput {
     }
 
     public void update() {
-        switch(state) {
-            case STATIC_THROUGH:
-                if (comps.gate.state == Gate.gateState.CLOSED) {
-                    through.setPower(Constants.Throughput.STATIC_POWER);
-                }
-                else {
-                    through.setPower(Constants.Throughput.INTHROUGH_POWER);
-                }
-                break;
+        if (!override) {
+            switch (state) {
+                case STATIC_THROUGH:
+                    if (comps.gate.state == Gate.gateState.CLOSED) {
+                        through.setPower(Constants.Throughput.STATIC_POWER);
+                    } else {
+                        through.setPower(Constants.Throughput.INTHROUGH_POWER);
+                    }
+                    break;
 
-            case IN_THROUGH:
-                if (!comps.detector.topBalls()) {
-                    through.setPower(Constants.Throughput.INTHROUGH_POWER);
-                }
-                else {
-                    through.setPower(Constants.Throughput.STATIC_POWER);
-                }
-                break;
+                case IN_THROUGH:
+                    if (!comps.detector.topBalls()) {
+                        through.setPower(Constants.Throughput.INTHROUGH_POWER);
+                    } else {
+                        through.setPower(Constants.Throughput.STATIC_POWER);
+                    }
+                    break;
 
-            case OUT_THROUGH:
-                through.setPower(Constants.Throughput.OUTTHROUGH_POWER);
-                break;
+                case OUT_THROUGH:
+                    through.setPower(Constants.Throughput.OUTTHROUGH_POWER);
+                    break;
+            }
         }
     }
 }

@@ -45,7 +45,7 @@ public class Constants {
         public static double D = 1;
         public static double F = 0.0002;
         public static double GEAR = (double) 36 / 30;
-        public static double OVERRIDE_CHANGE = 5;
+        public static double OVERRIDE_CHANGE = 50;
     }
 
     @Configurable
@@ -69,6 +69,8 @@ public class Constants {
 
     @Configurable
     public static class Field {
+        public static Pose BLUE_STARTPOSE = new Pose(136, 8, Math.toRadians(180));
+        public static Pose RED_STARTPOSE = new Pose(8, 136, Math.toRadians(0));
         public static double GRAV_ACC = -9.81;
         public static double DELTA_HEIGHT = 1.35;
         public static Pose HIVE_POS_RED_DOWN = new Pose(60, 54);

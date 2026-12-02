@@ -72,8 +72,8 @@ public class Shooter {
         vVector = calcTargetVelocity(hivePos);
         double v = Math.sqrt(vVector.x() * vVector.x() + vVector.y() * vVector.y() + targetVZ * targetVZ);
 
-        double shooterVel = pid.calculate(toTicksPerSec(v), toTicksPerSec(v) - shooter.getVelocity());
-        comps.telemetryM.addData("targetV: ", toTicksPerSec(v));
+        double shooterVel = pid.calculate(toTicksPerSec(v) + overrideOffset, toTicksPerSec(v) + overrideOffset - shooter.getVelocity());
+        comps.telemetryM.addData("targetV: ", toTicksPerSec(v) + overrideOffset);
         comps.telemetryM.addData("Shooter calc: ", shooterVel);
         shooter.setVelocity(shooterVel);
         comps.telemetryM.addData("currentV: ", shooter.getVelocity());

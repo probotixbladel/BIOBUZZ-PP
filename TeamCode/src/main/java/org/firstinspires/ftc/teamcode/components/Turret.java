@@ -23,10 +23,12 @@ public class Turret {
     private double kp;
     private double kd;
     private double kf;
-    public TurretState state = TurretState.MOVING;
+    public TurretState state = TurretState.READY;
+    public boolean enableTurret = true;
+    public double overrideOffset = 0;
     public enum TurretState {
         READY,
-        MOVING
+        DEADZONE
     }
 
 
@@ -47,64 +49,59 @@ public class Turret {
     }
 
     public void update() {
-
-        if(kp != Constants.Turret.P || kd != Constants.Turret.D || kf != Constants.Turret.F) {
-            kp = Constants.Turret.P;
-            kd = Constants.Turret.D;
-            kf = Constants.Turret.F;
-            pid = Controller.pid(kp, 0, kd).plus(Controller.proportionalFeedforward(kf));
-        }
-
-        Pose pose = comps.follower.pose();
-        Pose hivePos = new Pose(0, 0);
-        if (pose.y() > 72) {
-            if (comps.alliance == ComponentShell.Alliance.BLUE) {
-                hivePos = Constants.Field.HIVE_POS_BLUE_UP;
+        if (enableTurret) {
+            if (kp != Constants.Turret.P || kd != Constants.Turret.D || kf != Constants.Turret.F) {
+                kp = Constants.Turret.P;
+                kd = Constants.Turret.D;
+                kf = Constants.Turret.F;
+                pid = Controller.pid(kp, 0, kd).plus(Controller.proportionalFeedforward(kf));
             }
-            else {
-                hivePos = Constants.Field.HIVE_POS_RED_UP;
+
+            Pose pose = comps.follower.pose();
+            Pose hivePos = new Pose(0, 0);
+            if (pose.y() > 72) {
+                if (comps.alliance == ComponentShell.Alliance.BLUE) {
+                    hivePos = Constants.Field.HIVE_POS_BLUE_UP;
+                } else {
+                    hivePos = Constants.Field.HIVE_POS_RED_UP;
+                }
+            } else {
+                if (comps.alliance == ComponentShell.Alliance.BLUE) {
+                    hivePos = Constants.Field.HIVE_POS_BLUE_DOWN;
+                } else {
+                    hivePos = Constants.Field.HIVE_POS_RED_DOWN;
+                }
             }
+            Pose vectorV = comps.shooter.getVVector();
+            Pose targetPose = new Pose(comps.follower.pose().x() + vectorV.x(), comps.follower.pose().y() + vectorV.y());
+            // WE NORMALIZE ALL ANGLES SO ITS LOCAL TO THE ROBOTS ROTATION AND START AT MINANGLE SO IT CANT MATHEMATICALLY TURN FROM MIN TO MAX AND VICE VERSA
+            double currentAngle = getAngle(anIn_Right, anIn_Left) - Constants.Turret.MIN_ANGLE;
+            double testTargetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(hivePos.y() - pose.y(), hivePos.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE);
+            double targetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(targetPose.y() - pose.y(), targetPose.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE + overrideOffset);
+            comps.telemetryM.addData("Difference new -oldangle", targetAngle - testTargetAngle);
+            double maxNorm = wrap360(wrap360(Constants.Turret.RANGE + Constants.Turret.MIN_ANGLE) - Constants.Turret.MIN_ANGLE);
+            comps.telemetryM.addData("turretAngle: ", currentAngle);
+            comps.telemetryM.addData("targeRel: ", targetAngle);
+            comps.telemetryM.addData("can turret: ", targetAngle < maxNorm);
+            double target = 0;
+            if (targetAngle < maxNorm) {
+                target = targetAngle;
+                state = TurretState.READY;
+            } else {
+                target = maxNorm;
+                state = TurretState.DEADZONE;
+            }
+
+            double maxRatio = Math.max(Constants.Turret.RATIO_RIGHT, Constants.Turret.RATIO_LEFT);
+            double rightScale = Constants.Turret.RATIO_RIGHT / maxRatio;   // 1.0
+            double leftScale = Constants.Turret.RATIO_LEFT / maxRatio;    // 0.96
+            double calc = -pid.calculate(target, target - currentAngle);
+            turretRight.setPower(calc * rightScale);
+            turretLeft.setPower(calc * leftScale);
         }
         else {
-            if (comps.alliance == ComponentShell.Alliance.BLUE) {
-                hivePos = Constants.Field.HIVE_POS_BLUE_DOWN;
-            }
-            else {
-                hivePos = Constants.Field.HIVE_POS_RED_DOWN;
-            }
-        }
-        Pose vectorV = comps.shooter.getVVector();
-        Pose targetPose = new Pose(comps.follower.pose().x() + vectorV.x(), comps.follower.pose().y() + vectorV.y());
-        // WE NORMALIZE ALL ANGLES SO ITS LOCAL TO THE ROBOTS ROTATION AND START AT MINANGLE SO IT CANT MATHEMATICALLY TURN FROM MIN TO MAX AND VICE VERSA
-        double currentAngle = getAngle(anIn_Right, anIn_Left) - Constants.Turret.MIN_ANGLE;
-        double testTargetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(hivePos.y() - pose.y(), hivePos.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE);
-        double targetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(targetPose.y() - pose.y(), targetPose.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE);
-        comps.telemetryM.addData("Difference new -oldangle", targetAngle - testTargetAngle);
-        double maxNorm = wrap360(wrap360(Constants.Turret.RANGE + Constants.Turret.MIN_ANGLE) - Constants.Turret.MIN_ANGLE);
-        comps.telemetryM.addData("turretAngle: ", currentAngle);
-        comps.telemetryM.addData("targeRel: ", targetAngle);
-        comps.telemetryM.addData("can turret: ", targetAngle < maxNorm);
-        double target = 0;
-        if (targetAngle < maxNorm) {
-            target = targetAngle;
-        }
-        else {
-            //target = wrap360(180 - Constants.Turret.MIN_ANGLE);
-            target = maxNorm;
-        }
-        if (Math.abs(currentAngle - targetAngle) < Constants.Turret.READY_RANGE) {
             state = TurretState.READY;
         }
-        else {
-            state = TurretState.MOVING;
-        }
-
-        double maxRatio = Math.max(Constants.Turret.RATIO_RIGHT, Constants.Turret.RATIO_LEFT);
-        double rightScale = Constants.Turret.RATIO_RIGHT / maxRatio;   // 1.0
-        double leftScale = Constants.Turret.RATIO_LEFT / maxRatio;    // 0.96
-        double calc = -pid.calculate(target, target - currentAngle);
-        turretRight.setPower(calc * rightScale);
-        turretLeft.setPower(calc * leftScale);
     }
 
     private double getAngle(AnalogInput rightIn, AnalogInput leftIn) {

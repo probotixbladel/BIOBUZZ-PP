@@ -14,6 +14,7 @@ public class Gate {
     private ComponentShell comps;
     public ElapsedTime Timer = new ElapsedTime();
     public gateState state = gateState.CLOSED;
+    public boolean override = false;
     public enum gateState {
         OPENED,
         CLOSED
@@ -35,19 +36,21 @@ public class Gate {
     }
 
     public void update() {
-        switch (state) {
-            case OPENED:
-                gate.setPosition(Constants.Gate.OPEN_POS);
-                if (Timer.seconds() > Constants.Gate.MAX_SHOOT_TIME || comps.detector.findBallNum() < 1
-                        || comps.shooter.posState == Shooter.PosState.MISS
-                        || comps.turret.state == Turret.TurretState.MOVING) {
-                    closeGate();
-                }
-                break;
-            case CLOSED:
-                gate.setPosition(Constants.Gate.CLOSE_POS);
-                Timer.reset();
-                break;
+        if (!override) {
+            switch (state) {
+                case OPENED:
+                    gate.setPosition(Constants.Gate.OPEN_POS);
+                    if (Timer.seconds() > Constants.Gate.MAX_SHOOT_TIME || comps.detector.findBallNum() < 1
+                            || comps.shooter.posState == Shooter.PosState.MISS
+                            || comps.turret.state == Turret.TurretState.DEADZONE) {
+                        closeGate();
+                    }
+                    break;
+                case CLOSED:
+                    gate.setPosition(Constants.Gate.CLOSE_POS);
+                    Timer.reset();
+                    break;
+            }
         }
     }
 }

@@ -109,19 +109,57 @@ public class ComponentShell {
                 flowerIntake.state = FlowerIntake.FlowerState.UP;
             }
 
-            /*/ OVERRIDES:
+
+            // OVERRIDES: //
+
+            // DPAD LEFT/RIGHT OVERRIDE TURRET
             if(gamepad2.dpadLeftWasPressed()) {
                 turret.overrideOffset -= Constants.Turret.OVERRIDE_CHANGE;
             }
             else if(gamepad2.dpadRightWasPressed()) {
                 turret.overrideOffset += Constants.Turret.OVERRIDE_CHANGE;
             }
+
+            // DPAD UP/DOWN OVERRIDE SHOOTER
             if (gamepad2.dpadUpWasPressed()) {
-                shooter.overrideOffset += Constants.Turret.OVERRIDE_CHANGE;
+                shooter.overrideOffset += Constants.Shooter.OVERRIDE_CHANGE;
             }
             else if(gamepad2.dpadDownWasPressed()) {
-                shooter.overrideOffset -= Constants.Turret.OVERRIDE_CHANGE;
-            }*/
+                shooter.overrideOffset -= Constants.Shooter.OVERRIDE_CHANGE;
+            }
+
+            // SELECT (OPTIONS IN CODE I THINK) STOP/START TURRET TODO: check if its really options
+            if (gamepad2.optionsWasPressed()) {
+                turret.enableTurret = !turret.enableTurret;
+            }
+
+            // START RESET POSITION (IN CORNER NEXT TO HUMANPLAYER)
+            if (gamepad2.startWasPressed()) {
+                if (alliance == Alliance.BLUE) {
+                    follower.setPose(Constants.Field.BLUE_STARTPOSE);
+                }
+                else {
+                    follower.setPose(Constants.Field.RED_STARTPOSE);
+                }
+            }
+
+            // X OVERRIDE GATE
+            if (gamepad2.x) {
+                gate.override = true;
+                gate.gate.setPosition(Constants.Gate.OPEN_POS);
+            }
+            else {
+                gate.override = false;
+            }
+
+            // RIGHT BUMPER OVERRIDE THROUGHPUT
+            if (gamepad2.right_bumper) {
+                through.override = true;
+                through.through.setPower(Constants.Throughput.INTHROUGH_POWER);
+            }
+            else {
+                through.override = false;
+            }
         }
         else {
             if (gamepad1.left_bumper) {
