@@ -2,28 +2,52 @@ package org.firstinspires.ftc.teamcode.components;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Const;
 import org.firstinspires.ftc.teamcode.util.Constants;
 
+import java.util.Timer;
+
 public class Gate {
     public Servo gate;
+    private ComponentShell comps;
+    public ElapsedTime Timer = new ElapsedTime();
     public gateState state = gateState.CLOSED;
     public enum gateState {
         OPENED,
         CLOSED
     }
-    public Gate(HardwareMap hwm) {
+    public Gate(HardwareMap hwm, ComponentShell cmps) {
+        this.comps = cmps;
         this.gate = hwm.get(Servo.class, "gate");
+        Timer.reset();
     }
 
     public void openGate() {
-        gate.setPosition(Constants.Gate.OPEN_POS);
-        state = gateState.OPENED;
+        if(comps.shooter.posState == Shooter.PosState.INZONE && comps.turret.state == Turret.TurretState.READY) {
+            state = gateState.OPENED;
+        }
     }
 
     public void closeGate() {
-        gate.setPosition(Constants.Gate.CLOSE_POS);
         state = gateState.CLOSED;
+    }
+
+    public void update() {
+        switch (state) {
+            case OPENED:
+                gate.setPosition(Constants.Gate.OPEN_POS);
+                if (Timer.seconds() > Constants.Gate.MAX_SHOOT_TIME || comps.detector.findBallNum() < 1
+                        || comps.shooter.posState == Shooter.PosState.MISS
+                        || comps.turret.state == Turret.TurretState.MOVING) {
+                    closeGate();
+                }
+                break;
+            case CLOSED:
+                gate.setPosition(Constants.Gate.CLOSE_POS);
+                Timer.reset();
+                break;
+        }
     }
 }

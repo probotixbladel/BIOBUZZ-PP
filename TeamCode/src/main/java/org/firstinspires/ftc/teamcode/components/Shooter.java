@@ -22,6 +22,17 @@ public class Shooter {
     private double prevV = 0;
     private Pose vVector = new Pose(0, 0);
     private double targetVZ = 0;
+    public PosState posState = PosState.INZONE;
+    public ShooterState state = ShooterState.LOW;
+    public enum ShooterState {
+        HIGH,
+        LOW,
+        READY
+    }
+    public enum PosState {
+        INZONE,
+        MISS
+    }
     public Shooter(HardwareMap hwm, ComponentShell comps){
         this.hardwareMap = hwm;
         this.shooter = hardwareMap.get(DcMotorEx.class, "shooter");
@@ -66,7 +77,15 @@ public class Shooter {
         comps.telemetryM.addData("Shooter calc: ", shooterVel);
         shooter.setVelocity(shooterVel);
         comps.telemetryM.addData("currentV: ", shooter.getVelocity());
-
+        if (shooter.getVelocity() < shooterVel - 200) {
+            state = ShooterState.LOW;
+        }
+        else if (shooter.getVelocity() > shooterVel + 200) {
+            state = ShooterState.HIGH;
+        }
+        else {
+            state = ShooterState.READY;
+        }
     }
 
     private Pose calcTargetVelocity(Pose hivePos) {
@@ -103,8 +122,11 @@ public class Shooter {
             targetVZ = Math.sin(alpha) * targetV;
 
             vVector = new Pose(targetVX, targetVY);
-
+            posState = PosState.INZONE;
             prevV = targetV;
+        }
+        else {
+            posState = PosState.MISS;
         }
         return vVector;
     }

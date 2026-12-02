@@ -11,7 +11,7 @@ public class FlowerIntake {
     public Servo flowerLeft;
     public Servo flowerRight;
     private HardwareMap hwm;
-    public FlowerState state = FlowerState.BLOCK;
+    public FlowerState state = FlowerState.UP;
     public enum FlowerState{
         BLOCK,
         FLOWER,

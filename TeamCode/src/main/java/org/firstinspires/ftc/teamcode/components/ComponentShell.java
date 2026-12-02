@@ -27,6 +27,8 @@ public class ComponentShell {
     public Turret turret;
     public FlowerIntake flowerIntake;
     public Limelight limelight;
+    public FloodGate floodgate;
+
     public enum Alliance {
         BLUE,
         RED
@@ -40,13 +42,14 @@ public class ComponentShell {
         this.telemetryM = tm;
         this.singlePlayer = single;
         //this.limelight = new Limelight(hwm, tm, flw, pf);
-        this.intake = new Intake(hwm);
-        this.through = new Throughput(hwm);
-        this.gate = new Gate(hwm);
+        this.intake = new Intake(hwm, this);
+        this.through = new Throughput(hwm, this);
+        this.gate = new Gate(hwm, this);
         this.detector = new Detector(hwm);
         this.turret = new Turret(hwm, this);
         this.shooter = new Shooter(hwm, this);
         this.flowerIntake = new FlowerIntake(hwm);
+        this.floodgate = new FloodGate(hardwareMap);
     }
 
     @SuppressLint("SuspiciousIndentation")
@@ -57,6 +60,15 @@ public class ComponentShell {
         telemetryM.addData("Pos= ", follower.pose());
         telemetryM.addData("al: ", alliance);
         telemetryM.addData("Vx", follower.velocity().vx);
+        telemetryM.addData("SHOOTER: ", shooter.state);
+        telemetryM.addData("GATE: ", gate.state);
+        telemetryM.addData("TURRET: ", turret.state);
+        telemetryM.addData("INZONE: ", shooter.posState);
+        telemetryM.addData("1: ", detector.detecting1);
+        telemetryM.addData("2: ", detector.detecting2);
+        telemetryM.addData("3: ", detector.detecting3);
+        telemetryM.addData("4: ", detector.detecting4);
+        telemetryM.addData("FloodgateCurrent", floodgate.floodGateCurrent);
 
         intake.update();
         through.update();
@@ -64,6 +76,8 @@ public class ComponentShell {
         turret.update();
         shooter.update();
         flowerIntake.update();
+        gate.update();
+        floodgate.update();
     }
 
     public void updateTeleop(Gamepad gamepad1, Gamepad gamepad2) {
@@ -80,10 +94,8 @@ public class ComponentShell {
                 through.state = Throughput.throughState.STATIC_THROUGH;
             }
 
-            if (gamepad2.right_trigger > 0.2) {
+            if (gamepad2.rightTriggerWasPressed()) {
                 gate.openGate();
-            } else {
-                gate.closeGate();
             }
 
 
@@ -92,6 +104,9 @@ public class ComponentShell {
             }
             else if (gamepad2.aWasPressed()) {
                 flowerIntake.state = FlowerIntake.FlowerState.FLOWER;
+            }
+            else if (gamepad2.yWasPressed()) {
+                flowerIntake.state = FlowerIntake.FlowerState.UP;
             }
 
             /*/ OVERRIDES:
@@ -120,10 +135,8 @@ public class ComponentShell {
                 through.state = Throughput.throughState.STATIC_THROUGH;
             }
 
-            if (gamepad1.right_trigger > 0.2) {
+            if (gamepad1.rightTriggerWasPressed()) {
                 gate.openGate();
-            } else {
-                gate.closeGate();
             }
 
 
@@ -132,6 +145,9 @@ public class ComponentShell {
             }
             else if (gamepad1.aWasPressed()) {
                 flowerIntake.state = FlowerIntake.FlowerState.FLOWER;
+            }
+            else if (gamepad1.yWasPressed()) {
+                flowerIntake.state = FlowerIntake.FlowerState.UP;
             }
         }
     }

@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.util.Constants;
 public class Throughput {
     private HardwareMap hardwareMap;
     public DcMotorEx through;
+    private ComponentShell comps;
     public throughState state = throughState.STATIC_THROUGH;
     public enum throughState{
         STATIC_THROUGH,
@@ -24,9 +25,9 @@ public class Throughput {
         OUT_THROUGH
     }
 
-    public Throughput(HardwareMap hwm) {
+    public Throughput(HardwareMap hwm, ComponentShell cmps) {
         this.hardwareMap = hwm;
-
+        this.comps = cmps;
         this.through = hardwareMap.get(DcMotorEx.class, "through");
         this.through.setDirection(DcMotorSimple.Direction.FORWARD);
         this.through.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -35,11 +36,21 @@ public class Throughput {
     public void update() {
         switch(state) {
             case STATIC_THROUGH:
-                through.setPower(Constants.Throughput.STATIC_POWER);
+                if (comps.gate.state == Gate.gateState.CLOSED) {
+                    through.setPower(Constants.Throughput.STATIC_POWER);
+                }
+                else {
+                    through.setPower(Constants.Throughput.INTHROUGH_POWER);
+                }
                 break;
 
             case IN_THROUGH:
-                through.setPower(Constants.Throughput.INTHROUGH_POWER);
+                if (!comps.detector.topBalls()) {
+                    through.setPower(Constants.Throughput.INTHROUGH_POWER);
+                }
+                else {
+                    through.setPower(Constants.Throughput.STATIC_POWER);
+                }
                 break;
 
             case OUT_THROUGH:

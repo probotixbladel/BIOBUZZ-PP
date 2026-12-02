@@ -23,6 +23,11 @@ public class Turret {
     private double kp;
     private double kd;
     private double kf;
+    public TurretState state = TurretState.MOVING;
+    public enum TurretState {
+        READY,
+        MOVING
+    }
 
 
     public Turret(HardwareMap hwm, ComponentShell comps) {
@@ -86,6 +91,12 @@ public class Turret {
         else {
             //target = wrap360(180 - Constants.Turret.MIN_ANGLE);
             target = maxNorm;
+        }
+        if (Math.abs(currentAngle - targetAngle) < Constants.Turret.READY_RANGE) {
+            state = TurretState.READY;
+        }
+        else {
+            state = TurretState.MOVING;
         }
 
         double maxRatio = Math.max(Constants.Turret.RATIO_RIGHT, Constants.Turret.RATIO_LEFT);

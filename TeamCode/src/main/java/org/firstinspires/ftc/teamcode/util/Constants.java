@@ -31,17 +31,18 @@ public class Constants {
     public static class Gate {
         public static double CLOSE_POS = 0.35;
         public static double OPEN_POS = 0.6;
+        public static double MAX_SHOOT_TIME = 2;
     }
 
     @Configurable
     public static class Shooter {
         public static final double TICKS_PER_REV = 28;
         public static double SHOOTER_ANGLE = 73;
-        public static double RES_COMP_MULT = 4.95;
+        public static double RES_COMP_MULT = 4.8;
         public static double SOTM_MULT = 4.4; // Random ahh multiplier this piece of shit needs smh
         public static double FLYWHEEL_RADIUS = 0.1;
         public static double P = 20;
-        public static double D = 0.5;
+        public static double D = 1;
         public static double F = 0.0002;
         public static double GEAR = (double) 36 / 30;
         public static double OVERRIDE_CHANGE = 5;
@@ -52,7 +53,7 @@ public class Constants {
         public static double ENC_DIR_LEFT = -1;
         public static double ENC_DIR_RIGHT = -1;
         public static double MIN_ANGLE = 170;          // robot-relative (0 = facing front) [0-360]
-        public static double RANGE = 290;
+        public static double RANGE = 359.99999999999; //groter dan 360 en hij fucked zichzelf, fiks die shit ofzo
         public static double ZERO_OFFSET = 180; // this shi is measured
         public static double ZERO_OFFSET_RIGHT = -0.232;
         public static double ZERO_OFFSET_LEFT = -0.108;
@@ -62,6 +63,7 @@ public class Constants {
         public static double P = 0.005;
         public static double D = 0.0001;
         public static double F = 0.00025;
+        public static double READY_RANGE = 15; // how far the turret can be from its target to be "ready"
         public static double OVERRIDE_CHANGE = 10;
     }
 
@@ -69,9 +71,9 @@ public class Constants {
     public static class Field {
         public static double GRAV_ACC = -9.81;
         public static double DELTA_HEIGHT = 1.35;
-        public static Pose HIVE_POS_RED_DOWN = new Pose(57, 54);
+        public static Pose HIVE_POS_RED_DOWN = new Pose(60, 54);
         public static Pose HIVE_POS_RED_UP = new Pose(57, 87);
-        public static Pose HIVE_POS_BLUE_DOWN = new Pose(90, 54);
+        public static Pose HIVE_POS_BLUE_DOWN = new Pose(85, 54);
         public static Pose HIVE_POS_BLUE_UP = new Pose(85, 87);
     }
 

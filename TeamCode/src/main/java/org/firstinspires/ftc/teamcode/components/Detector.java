@@ -32,10 +32,10 @@ public class Detector {
     }
 
     public void update() {
-        detecting1 = !fish1.getState();
-        detecting2 = !fish2.getState();
-        detecting3 = !fish3.getState();
-        detecting4 = !fish4.getState();
+        detecting1 = !fish4.getState();
+        detecting2 = !fish3.getState();
+        detecting3 = !fish2.getState();
+        detecting4 = !fish1.getState();
         detecting5 = !fish5.getState();
     }
 
@@ -48,5 +48,9 @@ public class Detector {
         if(detecting5) ballNumTemp++;
 
         return ballNumTemp;
+    }
+
+    public boolean topBalls() {
+        return detecting1 && detecting2;
     }
 }

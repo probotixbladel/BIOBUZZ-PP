@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.util.Constants;
 public class Intake {
     private HardwareMap hardwareMap;
     public DcMotorEx intake;
+    private ComponentShell comps;
     public intakeState state = intakeState.TAKE_STATIC;
     public enum intakeState {
         TAKE_IN,
@@ -25,9 +26,9 @@ public class Intake {
         TAKE_STATIC
     }
 
-    public Intake(HardwareMap hwm) {
+    public Intake(HardwareMap hwm, ComponentShell cmps) {
         this.hardwareMap = hwm;
-
+        this.comps = cmps;
         this.intake = hardwareMap.get(DcMotorEx.class, "intake");
         this.intake.setDirection(DcMotorSimple.Direction.FORWARD);
         this.intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -44,7 +45,12 @@ public class Intake {
                 break;
 
             case TAKE_STATIC:
-                intake.setPower(Constants.Intake.STATIC_POWER);
+                if(comps.gate.state == Gate.gateState.CLOSED) {
+                    intake.setPower(Constants.Intake.STATIC_POWER);
+                }
+                else {
+                    intake.setPower(Constants.Intake.INTAKE_POWER);
+                }
                 break;
         }
     }
