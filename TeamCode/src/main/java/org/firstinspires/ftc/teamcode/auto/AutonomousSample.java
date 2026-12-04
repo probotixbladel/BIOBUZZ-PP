@@ -20,6 +20,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.components.ComponentShell;
+import org.firstinspires.ftc.teamcode.components.FlowerIntake;
+import org.firstinspires.ftc.teamcode.components.Intake;
 import org.firstinspires.ftc.teamcode.components.Storage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -51,6 +53,7 @@ public class AutonomousSample extends OpMode {
         FOLLOWPATH,
         PAUSE,
         SHOOT,
+        FLOWER,
         END
     }
 
@@ -73,6 +76,9 @@ public class AutonomousSample extends OpMode {
         newStep(Actions.FOLLOWPATH, time, waitTilFinished);
     }
 
+    public void SetFlower(FlowerIntake.FlowerState state) {
+        newStep(Actions.FLOWER, state);
+    }
     public void Shoot(int pollenLeft, double time) { // amount of pollen that need to be left in the robot after shooting (typically needs to be 0)
         newStep(Actions.SHOOT, pollenLeft, time);
     }
@@ -87,8 +93,14 @@ public class AutonomousSample extends OpMode {
 
 
     public void autonomousPathUpdate() {
+        comps.intake.state = Intake.intakeState.TAKE_IN;
         List<Object> step = steps.get(currentStepPlayed);
         switch((Actions) step.get(0)) {
+            case FLOWER:
+                comps.flowerIntake.state = (FlowerIntake.FlowerState) step.get(1);
+                pathTimer.reset();
+                currentStepPlayed++;
+                break;
             case SHOOT:
                 comps.gate.openGate();
                 if (/*comps.detector.findBallNum() <= (int) step.get(1) ||*/ pathTimer.seconds() > (double) step.get(2)) {

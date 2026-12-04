@@ -114,10 +114,10 @@ public class ComponentShell {
 
             // DPAD LEFT/RIGHT OVERRIDE TURRET
             if(gamepad2.dpadLeftWasPressed()) {
-                turret.overrideOffset -= Constants.Turret.OVERRIDE_CHANGE;
+                turret.overrideOffset += Constants.Turret.OVERRIDE_CHANGE;
             }
             else if(gamepad2.dpadRightWasPressed()) {
-                turret.overrideOffset += Constants.Turret.OVERRIDE_CHANGE;
+                turret.overrideOffset -= Constants.Turret.OVERRIDE_CHANGE;
             }
 
             // DPAD UP/DOWN OVERRIDE SHOOTER
@@ -128,8 +128,8 @@ public class ComponentShell {
                 shooter.overrideOffset -= Constants.Shooter.OVERRIDE_CHANGE;
             }
 
-            // SELECT (OPTIONS IN CODE I THINK) STOP/START TURRET TODO: check if its really options
-            if (gamepad2.optionsWasPressed()) {
+            // BACK STOP/START TURRET TODO: check if its really options
+            if (gamepad2.backWasPressed()) {
                 turret.enableTurret = !turret.enableTurret;
             }
 

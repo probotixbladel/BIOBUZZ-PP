@@ -8,14 +8,14 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.components.ComponentShell;
 import org.firstinspires.ftc.teamcode.components.Storage;
+import org.firstinspires.ftc.teamcode.util.Constants;
+
 @Configurable
 @TeleOp(name="Blue Reset", group="Linear OpMode")
 public class BlueReset extends LinearOpMode {
-    private static PoseFactory poseFac = PoseFactory.radians();
-    public static Pose startingPose = poseFac.of(136, 8, Math.toRadians(180)); //See ExampleAuto to understand how to use this //x = 9 without triangles
 
     @Override
     public void runOpMode() {
-        Storage.write(ComponentShell.Alliance.BLUE, startingPose);
+        Storage.write(ComponentShell.Alliance.BLUE, Constants.Field.BLUE_STARTPOSE);
     }
 }

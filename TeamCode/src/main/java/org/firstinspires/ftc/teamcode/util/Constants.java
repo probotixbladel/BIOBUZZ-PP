@@ -38,7 +38,7 @@ public class Constants {
     public static class Shooter {
         public static final double TICKS_PER_REV = 28;
         public static double SHOOTER_ANGLE = 73;
-        public static double RES_COMP_MULT = 4.8;
+        public static double RES_COMP_MULT = 4.85;
         public static double SOTM_MULT = 4.4; // Random ahh multiplier this piece of shit needs smh
         public static double FLYWHEEL_RADIUS = 0.1;
         public static double P = 20;
@@ -72,11 +72,11 @@ public class Constants {
         public static Pose BLUE_STARTPOSE = new Pose(136, 8, Math.toRadians(180));
         public static Pose RED_STARTPOSE = new Pose(8, 136, Math.toRadians(0));
         public static double GRAV_ACC = -9.81;
-        public static double DELTA_HEIGHT = 1.35;
-        public static Pose HIVE_POS_RED_DOWN = new Pose(60, 54);
-        public static Pose HIVE_POS_RED_UP = new Pose(57, 87);
-        public static Pose HIVE_POS_BLUE_DOWN = new Pose(85, 54);
-        public static Pose HIVE_POS_BLUE_UP = new Pose(85, 87);
+        public static double DELTA_HEIGHT = 1.3;
+        public static Pose HIVE_POS_RED_DOWN = new Pose(62, 65);
+        public static Pose HIVE_POS_RED_UP = new Pose(55, 95);
+        public static Pose HIVE_POS_BLUE_DOWN = new Pose(90, 70);
+        public static Pose HIVE_POS_BLUE_UP = new Pose(90, 76);
     }
 
     @Configurable
