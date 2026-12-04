@@ -14,6 +14,7 @@ public class Detector {
     public boolean detecting3;
     public boolean detecting4;
     public boolean detecting5;
+    public int ballNum;
     public Detector(HardwareMap hwm) {
         fish1 = hwm.get(DigitalChannel.class, "fish1");
         fish1.setMode(DigitalChannel.Mode.INPUT);
@@ -37,9 +38,11 @@ public class Detector {
         detecting3 = !fish2.getState();
         detecting4 = !fish1.getState();
         detecting5 = !fish5.getState();
+
+        ballNum = findBallNum();
     }
 
-    public int findBallNum(){
+    private int findBallNum(){
         int ballNumTemp = 0;
         if(detecting1) ballNumTemp++;
         if(detecting2) ballNumTemp++;

@@ -28,6 +28,7 @@ public class ComponentShell {
     public FlowerIntake flowerIntake;
     public Limelight limelight;
     public FloodGate floodgate;
+    public Prism prism;
 
     public enum Alliance {
         BLUE,
@@ -50,13 +51,14 @@ public class ComponentShell {
         this.shooter = new Shooter(hwm, this);
         this.flowerIntake = new FlowerIntake(hwm);
         this.floodgate = new FloodGate(hardwareMap);
+        this.prism = new Prism(hardwareMap, this);
     }
 
     @SuppressLint("SuspiciousIndentation")
     public void update() {
 
         //limelight.update();
-        telemetryM.addData("detecting: ", detector.findBallNum());
+        telemetryM.addData("detecting: ", detector.ballNum);
         telemetryM.addData("Pos= ", follower.pose());
         telemetryM.addData("al: ", alliance);
         telemetryM.addData("Vx", follower.velocity().vx);
@@ -78,6 +80,7 @@ public class ComponentShell {
         flowerIntake.update();
         gate.update();
         floodgate.update();
+        prism.update();
     }
 
     public void updateTeleop(Gamepad gamepad1, Gamepad gamepad2) {
@@ -128,7 +131,7 @@ public class ComponentShell {
                 shooter.overrideOffset -= Constants.Shooter.OVERRIDE_CHANGE;
             }
 
-            // BACK STOP/START TURRET TODO: check if its really options
+            // BACK STOP/START TURRET
             if (gamepad2.backWasPressed()) {
                 turret.enableTurret = !turret.enableTurret;
             }
