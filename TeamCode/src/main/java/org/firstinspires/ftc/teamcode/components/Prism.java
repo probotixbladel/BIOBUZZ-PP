@@ -3,35 +3,50 @@ package org.firstinspires.ftc.teamcode.components;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.util.Constants;
 
 public class Prism {
     private HardwareMap hwm;
     private ServoImplEx prism;
     private ComponentShell comps;
     private double hue = 0;
+    private ElapsedTime blinkTimer = new ElapsedTime();
+    private boolean blinkOn = false;
     public Prism (HardwareMap hwm, ComponentShell cmps) {
         this.hwm = hwm;
         prism = hwm.get(ServoImplEx.class, "prism");
         prism.setPwmRange(new PwmControl.PwmRange(500, 2500));
         this.comps = cmps;
+        blinkTimer.reset();
     }
 
     public void update() {
         switch (comps.detector.ballNum) {
             case 0:
-                hue = 0; // OFF
+                if (blinkTimer.seconds() > Constants.Prism.BLINKTIME) { // SO THE ZERO BLINKS
+                    blinkOn = !blinkOn;
+                    blinkTimer.reset();
+                }
+                if (blinkOn) {
+                    hue = Constants.Prism.COLOUR_0;
+                }
+                else {
+                    hue = 0;
+                }
                 break;
             case 1:
-                hue = 13; // RED
+                hue = Constants.Prism.COLOUR_1;
                 break;
             case 2:
-                hue = 30; // ORANGE
+                hue = Constants.Prism.COLOUR_2;
                 break;
             case 3:
-                hue = 280; // BLUE
+                hue = Constants.Prism.COLOUR_3;
                 break;
             case 4:
-                hue = 145; // GREEN
+                hue = Constants.Prism.COLOUR_4;
                 break;
         }
         prism.setPosition(hueToPosition(hue));

@@ -89,4 +89,14 @@ public class Constants {
         public static double RIGHT_FLOWER = 1;
 
     }
+
+    @Configurable
+    public static class Prism {
+        public static double COLOUR_0 = 13; // RED
+        public static double COLOUR_1 = 13; // RED
+        public static double COLOUR_2 = 30; // ORANGE
+        public static double COLOUR_3 = 280; // BLUE
+        public static double COLOUR_4 = 145; // GREEN
+        public static double BLINKTIME = 0.2;
+    }
 }
