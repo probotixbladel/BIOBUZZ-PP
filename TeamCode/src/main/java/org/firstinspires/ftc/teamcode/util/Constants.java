@@ -53,7 +53,7 @@ public class Constants {
         public static double ENC_DIR_LEFT = -1;
         public static double ENC_DIR_RIGHT = -1;
         public static double MIN_ANGLE = 170;          // robot-relative (0 = facing front) [0-360]
-        public static double RANGE = 359.99999999999; //groter dan 360 en hij fucked zichzelf, fiks die shit ofzo
+        public static double RANGE = 400;
         public static double ZERO_OFFSET = 180; // this shi is measured
         public static double ZERO_OFFSET_RIGHT = -0.232;
         public static double ZERO_OFFSET_LEFT = -0.108;

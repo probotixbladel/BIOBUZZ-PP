@@ -43,8 +43,8 @@ public class Turret {
         turretRight.setDirection(DcMotorSimple.Direction.REVERSE);
         this.comps = comps;
 
-        rightOffset = wrap360(Constants.Turret.ENC_DIR_RIGHT * anIn_Right.getVoltage() / anIn_Right.getMaxVoltage() * 360.0);
-        leftOffset  = wrap360(Constants.Turret.ENC_DIR_LEFT * anIn_Left.getVoltage() / anIn_Left.getMaxVoltage() * 360.0);
+        //rightOffset = wrap360(Constants.Turret.ENC_DIR_RIGHT * anIn_Right.getVoltage() / anIn_Right.getMaxVoltage() * 360.0);
+        //leftOffset  = wrap360(Constants.Turret.ENC_DIR_LEFT * anIn_Left.getVoltage() / anIn_Left.getMaxVoltage() * 360.0);
         pid = Controller.pid(kp, 0, kd).plus(Controller.proportionalFeedforward(kf));
     }
 
@@ -80,17 +80,22 @@ public class Turret {
             double targetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(targetPose.y() - pose.y(), targetPose.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE + overrideOffset);
             comps.telemetryM.addData("Difference new -oldangle", targetAngle - testTargetAngle);
             double maxNorm = wrap360(wrap360(Constants.Turret.RANGE + Constants.Turret.MIN_ANGLE) - Constants.Turret.MIN_ANGLE);
+            double best = Double.NaN;
+            for (double c = targetAngle; c <= Constants.Turret.RANGE; c += 360) {   // targetAngle, +360, +720, ...
+                if (Double.isNaN(best) || Math.abs(c - currentAngle) < Math.abs(best - currentAngle)) best = c;
+            }
+
+            double target;
+            if (Double.isNaN(best)) {   // only possible when RANGE < 360
+                target = (targetAngle - Constants.Turret.RANGE < 360 - targetAngle) ? Constants.Turret.RANGE : 0;
+                state = TurretState.DEADZONE;
+            } else {
+                target = best;
+                state = Math.abs(best - currentAngle) > 180 ? TurretState.DEADZONE : TurretState.READY;
+            }
             comps.telemetryM.addData("turretAngle: ", currentAngle);
             comps.telemetryM.addData("targeRel: ", targetAngle);
-            comps.telemetryM.addData("can turret: ", targetAngle < maxNorm);
-            double target = 0;
-            if (targetAngle < maxNorm) {
-                target = targetAngle;
-                state = TurretState.READY;
-            } else {
-                target = maxNorm;
-                state = TurretState.DEADZONE;
-            }
+            comps.telemetryM.addData("target: ", target);
 
             double maxRatio = Math.max(Constants.Turret.RATIO_RIGHT, Constants.Turret.RATIO_LEFT);
             double rightScale = Constants.Turret.RATIO_RIGHT / maxRatio;   // 1.0
@@ -101,6 +106,8 @@ public class Turret {
         }
         else {
             state = TurretState.READY;
+            turretRight.setPower(0);
+            turretLeft.setPower(0);
         }
     }
 
