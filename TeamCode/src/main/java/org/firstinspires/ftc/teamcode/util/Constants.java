@@ -60,9 +60,12 @@ public class Constants {
 
         public static final double RATIO_RIGHT = 12.0 / 15.0; // enc/turret
         public static final double RATIO_LEFT = 10.0 / 12.0;
-        public static double P = 0.005;
-        public static double D = 0.0001;
-        public static double F = 0.00025;
+        public static double KS = 0, KV = 0, KA = 0;
+        public static double POS_P = 0, POS_D = 0;
+        public static double VEL_P = 0, VEL_I = 0, VEL_D = 0, VEL_I_LIMIT = 0.2;
+        public static double MAX_VEL = 360;        // deg/s, adjust to your turret
+        public static double VEL_FILTER = 0.3, FF_FILTER = 0.3;
+        public static double STATIC_DEADBAND = 2.0;
         public static double READY_RANGE = 15; // how far the turret can be from its target to be "ready"
         public static double OVERRIDE_CHANGE = 10;
     }

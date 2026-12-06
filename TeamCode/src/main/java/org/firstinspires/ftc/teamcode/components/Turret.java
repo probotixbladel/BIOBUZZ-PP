@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import org.firstinspires.ftc.teamcode.util.TurretController;
 
 import org.firstinspires.ftc.teamcode.util.Constants;
 
@@ -19,10 +20,7 @@ public class Turret {
     private final ComponentShell comps;
     private double rightOffset = 0;
     private double leftOffset = 0;
-    private Controller pid;
-    private double kp;
-    private double kd;
-    private double kf;
+    private final TurretController controller = new TurretController();
     public TurretState state = TurretState.READY;
     public boolean enableTurret = true;
     public double overrideOffset = 0;
@@ -45,18 +43,10 @@ public class Turret {
 
         rightOffset = wrap360(Constants.Turret.ENC_DIR_RIGHT * anIn_Right.getVoltage() / anIn_Right.getMaxVoltage() * 360.0);
         leftOffset  = wrap360(Constants.Turret.ENC_DIR_LEFT * anIn_Left.getVoltage() / anIn_Left.getMaxVoltage() * 360.0);
-        pid = Controller.pid(kp, 0, kd).plus(Controller.proportionalFeedforward(kf));
     }
 
     public void update() {
         if (enableTurret) {
-            if (kp != Constants.Turret.P || kd != Constants.Turret.D || kf != Constants.Turret.F) {
-                kp = Constants.Turret.P;
-                kd = Constants.Turret.D;
-                kf = Constants.Turret.F;
-                pid = Controller.pid(kp, 0, kd).plus(Controller.proportionalFeedforward(kf));
-            }
-
             Pose pose = comps.follower.pose();
             Pose hivePos = new Pose(0, 0);
             if (pose.y() > 72) {
@@ -79,28 +69,17 @@ public class Turret {
             double testTargetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(hivePos.y() - pose.y(), hivePos.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE);
             double targetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(targetPose.y() - pose.y(), targetPose.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE + overrideOffset);
             comps.telemetryM.addData("Difference new -oldangle", targetAngle - testTargetAngle);
-            double maxNorm = wrap360(wrap360(Constants.Turret.RANGE + Constants.Turret.MIN_ANGLE) - Constants.Turret.MIN_ANGLE);
+            controller.update(targetAngle, currentAngle);
+            state = controller.inDeadzone() ? TurretState.DEADZONE : TurretState.READY;
+            comps.telemetryM.addData("can turret: ", !controller.inDeadzone());
+            turretRight.setPower(controller.getRightPower());
+            turretLeft.setPower(controller.getLeftPower());
             comps.telemetryM.addData("turretAngle: ", currentAngle);
             comps.telemetryM.addData("targeRel: ", targetAngle);
-            comps.telemetryM.addData("can turret: ", targetAngle < maxNorm);
-            double target = 0;
-            if (targetAngle < maxNorm) {
-                target = targetAngle;
-                state = TurretState.READY;
-            } else {
-                target = maxNorm;
-                state = TurretState.DEADZONE;
-            }
-
-            double maxRatio = Math.max(Constants.Turret.RATIO_RIGHT, Constants.Turret.RATIO_LEFT);
-            double rightScale = Constants.Turret.RATIO_RIGHT / maxRatio;   // 1.0
-            double leftScale = Constants.Turret.RATIO_LEFT / maxRatio;    // 0.96
-            double calc = -pid.calculate(target, target - currentAngle);
-            turretRight.setPower(calc * rightScale);
-            turretLeft.setPower(calc * leftScale);
         }
         else {
             state = TurretState.READY;
+            controller.reset();
         }
     }
 
@@ -114,6 +93,16 @@ public class Turret {
         double n = Math.round(coarse * Constants.Turret.RATIO_RIGHT - right);
         double turns = (n + right) / Constants.Turret.RATIO_RIGHT;
         return turns * 360 + 360; // Its zero is one turn less than it actually is
+    }
+
+    public double getCurrentAngle() {
+        return getAngle(anIn_Right, anIn_Left) - Constants.Turret.MIN_ANGLE;
+    }
+
+    public void setOpenLoopPower(double u) {
+        double maxRatio = Math.max(Constants.Turret.RATIO_RIGHT, Constants.Turret.RATIO_LEFT);
+        turretRight.setPower(-u * Constants.Turret.RATIO_RIGHT / maxRatio);
+        turretLeft.setPower(-u * Constants.Turret.RATIO_LEFT / maxRatio);
     }
 
     private double wrap01(double val) {
