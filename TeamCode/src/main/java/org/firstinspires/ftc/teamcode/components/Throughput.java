@@ -46,7 +46,7 @@ public class Throughput {
                     break;
 
                 case IN_THROUGH:
-                    if (!comps.detector.topBalls()) {
+                    if (!comps.detector.topBalls() || comps.gate.state == Gate.gateState.OPENED) {
                         through.setPower(Constants.Throughput.INTHROUGH_POWER);
                     } else {
                         through.setPower(Constants.Throughput.STATIC_POWER);

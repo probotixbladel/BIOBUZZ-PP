@@ -26,6 +26,7 @@ import org.firstinspires.ftc.teamcode.components.Storage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.PathFinder;
 
+@Disabled
 @Configurable
 @Autonomous(name = "BallGrabberTest")
 public class BallGrabberTest extends OpMode {
@@ -175,7 +176,7 @@ public class BallGrabberTest extends OpMode {
         pathFinder = new PathFinder();
         follower.setPose(startPose);
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-        comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, poseFac, true);
+        comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, poseFac, true, false);
     }
 
     @Override

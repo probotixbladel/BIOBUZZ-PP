@@ -9,13 +9,15 @@ public class Detector {
     private DigitalChannel fish3;
     private DigitalChannel fish4;
     private DigitalChannel fish5;
+    private ComponentShell comps;
     public boolean detecting1;
     public boolean detecting2;
     public boolean detecting3;
     public boolean detecting4;
     public boolean detecting5;
     public int ballNum;
-    public Detector(HardwareMap hwm) {
+    public Detector(HardwareMap hwm, ComponentShell cmps) {
+        this.comps = cmps;
         fish1 = hwm.get(DigitalChannel.class, "fish1");
         fish1.setMode(DigitalChannel.Mode.INPUT);
 
@@ -38,6 +40,18 @@ public class Detector {
         detecting3 = !fish2.getState();
         detecting4 = !fish1.getState();
         detecting5 = !fish5.getState();
+
+        comps.telemetryM.addData("fish 1: ", !fish4.getState());
+        comps.telemetryM.addData("fish 2: ", !fish3.getState());
+        comps.telemetryM.addData("fish 3: ", !fish2.getState());
+        comps.telemetryM.addData("fish 4: ", !fish1.getState());
+        comps.telemetryM.addData("fish 5: ", !fish5.getState());
+
+        comps.telemetryM.addData("Detecting 1: ", detecting1);
+        comps.telemetryM.addData("Detecting 2: ", detecting2);
+        comps.telemetryM.addData("Detecting 3: ", detecting3);
+        comps.telemetryM.addData("Detecting 4: ", detecting4);
+        comps.telemetryM.addData("Detecting 5: ", detecting5);
 
         ballNum = findBallNum();
     }

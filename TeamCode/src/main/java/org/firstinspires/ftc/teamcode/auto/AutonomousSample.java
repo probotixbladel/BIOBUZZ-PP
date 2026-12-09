@@ -21,9 +21,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.components.ComponentShell;
 import org.firstinspires.ftc.teamcode.components.FlowerIntake;
+import org.firstinspires.ftc.teamcode.components.Gate;
 import org.firstinspires.ftc.teamcode.components.Intake;
 import org.firstinspires.ftc.teamcode.components.Storage;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.components.Throughput;
+import org.firstinspires.ftc.teamcode.util.Constants;
 
 @Configurable
 @Disabled
@@ -35,7 +37,7 @@ public class AutonomousSample extends OpMode {
     so we can make autonomouses easily.
     */
 
-    public PoseFactory poseFac = PoseFactory.radians();
+    public PoseFactory p = PoseFactory.radians();
     private Follower follower;
     List<LynxModule> allHubs;
     public ElapsedTime Timer = new ElapsedTime();
@@ -53,7 +55,9 @@ public class AutonomousSample extends OpMode {
         FOLLOWPATH,
         PAUSE,
         SHOOT,
+        WAITTOFINISHSHOT,
         FLOWER,
+        WAITFORBALLS,
         END
     }
 
@@ -62,15 +66,25 @@ public class AutonomousSample extends OpMode {
         steps.add(step);
         return step;
     }
-    public void MoveLinear(Pose to, double time, boolean waitTilFinished) {
-        Path path = Paths.line(lastPose, to).linear(lastPose, to);
+    public void MoveLinear(Pose to, double speed, double time, boolean waitTilFinished) {
+        Path path = Paths.line(lastPose, to).linear(lastPose, to).with(
+                org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
         lastPose = to;
         newStep(Actions.MOVE, path);
         newStep(Actions.FOLLOWPATH, time, waitTilFinished);
     }
 
-    public void MoveCurve(Pose to, Pose control, double time, boolean waitTilFinished) {
-        Path path = Paths.curve(lastPose, control, to).linear(lastPose, to);
+    public void MoveCurve(Pose to, Pose control, double speed, double time, boolean waitTilFinished) {
+        Path path = Paths.curve(lastPose, control, to).linear(lastPose, to).with(
+                org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
+        lastPose = to;
+        newStep(Actions.MOVE, path);
+        newStep(Actions.FOLLOWPATH, time, waitTilFinished);
+    }
+
+    public void MoveCurve2C(Pose to, Pose control1, Pose control2, double speed, double time, boolean waitTilFinished) {
+        Path path = Paths.curve(lastPose, control1, control2, to).linear(lastPose, to).with(
+                org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
         lastPose = to;
         newStep(Actions.MOVE, path);
         newStep(Actions.FOLLOWPATH, time, waitTilFinished);
@@ -79,12 +93,18 @@ public class AutonomousSample extends OpMode {
     public void SetFlower(FlowerIntake.FlowerState state) {
         newStep(Actions.FLOWER, state);
     }
-    public void Shoot(int pollenLeft, double time) { // amount of pollen that need to be left in the robot after shooting (typically needs to be 0)
-        newStep(Actions.SHOOT, pollenLeft, time);
+    public void Shoot() {
+
+        newStep(Actions.SHOOT);
+        newStep(Actions.WAITTOFINISHSHOT);
     }
 
     public void Pause(double time) {
         newStep(Actions.PAUSE, time);
+    }
+    public void WaitForBalls(int balls, double time) {
+
+        newStep(Actions.WAITFORBALLS, balls, time);
     }
 
     public void End() {
@@ -94,6 +114,7 @@ public class AutonomousSample extends OpMode {
 
     public void autonomousPathUpdate() {
         comps.intake.state = Intake.intakeState.TAKE_IN;
+        comps.through.state = Throughput.throughState.IN_THROUGH;
         List<Object> step = steps.get(currentStepPlayed);
         switch((Actions) step.get(0)) {
             case FLOWER:
@@ -103,7 +124,11 @@ public class AutonomousSample extends OpMode {
                 break;
             case SHOOT:
                 comps.gate.openGate();
-                if (/*comps.detector.findBallNum() <= (int) step.get(1) ||*/ pathTimer.seconds() > (double) step.get(2)) {
+                currentStepPlayed++;
+                break;
+
+            case WAITTOFINISHSHOT:
+                if (comps.gate.state == Gate.gateState.CLOSED) {
                     pathTimer.reset();
                     currentStepPlayed++;
                 }
@@ -116,8 +141,15 @@ public class AutonomousSample extends OpMode {
                 }
                 break;
 
+            case WAITFORBALLS:
+                if (pathTimer.seconds() > (double) step.get(2) || comps.detector.ballNum >= (int) step.get(1)) {
+                    pathTimer.reset();
+                    currentStepPlayed++;
+                }
+                break;
+
             case MOVE:
-                follower.follow( (Path) step.get(1));
+                follower.follow((Path) step.get(1));
                 pathTimer.reset();
                 currentStepPlayed++;
                 break;
@@ -159,11 +191,11 @@ public class AutonomousSample extends OpMode {
         opmodeTimer.reset();
         pathTimer.reset();
 
-        follower = Constants.createFollower(hardwareMap);
+        follower = org.firstinspires.ftc.teamcode.pedro.Constants.createFollower(hardwareMap);
         follower.setPose(startPose);
         lastPose = startPose;
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-        comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, poseFac, true);
+        comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, p, true, false);
     }
 
     @Override

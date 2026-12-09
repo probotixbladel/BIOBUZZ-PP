@@ -14,11 +14,11 @@ public class Prism {
     private double hue = 0;
     private ElapsedTime blinkTimer = new ElapsedTime();
     private boolean blinkOn = false;
-    public Prism (HardwareMap hwm, ComponentShell cmps) {
+    public Prism (HardwareMap hwm, ComponentShell comps) {
         this.hwm = hwm;
         prism = hwm.get(ServoImplEx.class, "prism");
         prism.setPwmRange(new PwmControl.PwmRange(500, 2500));
-        this.comps = cmps;
+        this.comps = comps;
         blinkTimer.reset();
     }
 

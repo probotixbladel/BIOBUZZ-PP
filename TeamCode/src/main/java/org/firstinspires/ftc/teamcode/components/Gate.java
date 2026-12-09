@@ -39,7 +39,9 @@ public class Gate {
         if (!override) {
             switch (state) {
                 case OPENED:
-                    gate.setPosition(Constants.Gate.OPEN_POS);
+                    if (comps.shooter.state == Shooter.ShooterState.READY) {
+                        gate.setPosition(Constants.Gate.OPEN_POS);
+                    }
                     if (Timer.seconds() > Constants.Gate.MAX_SHOOT_TIME || comps.detector.ballNum < 1
                             || comps.shooter.posState == Shooter.PosState.MISS
                             || comps.turret.state == Turret.TurretState.DEADZONE) {
@@ -51,6 +53,7 @@ public class Gate {
                     Timer.reset();
                     break;
             }
+
         }
     }
 }

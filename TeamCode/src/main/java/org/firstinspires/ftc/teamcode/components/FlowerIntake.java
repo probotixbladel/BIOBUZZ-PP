@@ -28,15 +28,15 @@ public class FlowerIntake {
         switch (state) {
             case BLOCK:
                 flowerLeft.setPosition(Constants.Flower.LEFT_BLOCK);
-                flowerRight.setPosition(Constants.Flower.RIGHT_BLOCK);
+                flowerRight.setPosition(1 - Constants.Flower.LEFT_BLOCK);
                 break;
             case FLOWER:
                 flowerLeft.setPosition(Constants.Flower.LEFT_FLOWER);
-                flowerRight.setPosition(Constants.Flower.RIGHT_FLOWER);
+                flowerRight.setPosition(1 - Constants.Flower.LEFT_FLOWER);
                 break;
             case UP:
                  flowerLeft.setPosition(Constants.Flower.LEFT_UP);
-                 flowerRight.setPosition(Constants.Flower.RIGHT_UP);
+                 flowerRight.setPosition(1 - Constants.Flower.LEFT_UP);
         }
     }
 }

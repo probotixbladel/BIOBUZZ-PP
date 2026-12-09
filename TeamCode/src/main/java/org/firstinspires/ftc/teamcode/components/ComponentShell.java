@@ -29,13 +29,15 @@ public class ComponentShell {
     public Limelight limelight;
     public FloodGate floodgate;
     public Prism prism;
+    public boolean showcase;
 
     public enum Alliance {
         BLUE,
         RED
     }
 
-    public ComponentShell (HardwareMap hwm, Follower flw, TelemetryManager tm, Alliance al, PoseFactory pf, boolean single) {
+    public ComponentShell (HardwareMap hwm, Follower flw, TelemetryManager tm, Alliance al, PoseFactory pf, boolean single, boolean show) {
+        this.showcase = show;
         this.alliance = al;
         this.poseFac = pf;
         this.hardwareMap = hwm;
@@ -46,7 +48,7 @@ public class ComponentShell {
         this.intake = new Intake(hwm, this);
         this.through = new Throughput(hwm, this);
         this.gate = new Gate(hwm, this);
-        this.detector = new Detector(hwm);
+        this.detector = new Detector(hwm, this);
         this.turret = new Turret(hwm, this);
         this.shooter = new Shooter(hwm, this);
         this.flowerIntake = new FlowerIntake(hwm);
@@ -66,10 +68,6 @@ public class ComponentShell {
         telemetryM.addData("GATE: ", gate.state);
         telemetryM.addData("TURRET: ", turret.state);
         telemetryM.addData("INZONE: ", shooter.posState);
-        telemetryM.addData("1: ", detector.detecting1);
-        telemetryM.addData("2: ", detector.detecting2);
-        telemetryM.addData("3: ", detector.detecting3);
-        telemetryM.addData("4: ", detector.detecting4);
         telemetryM.addData("FloodgateCurrent", floodgate.floodGateCurrent);
 
         intake.update();

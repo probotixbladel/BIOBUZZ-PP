@@ -30,6 +30,7 @@ import org.firstinspires.ftc.teamcode.util.PathFinder;
 import com.pedropathing.controllers.Controller;
 import com.pedropathing.controllers.PIDController;
 
+@Disabled
 @Configurable
 @Autonomous(name = "BallGrabberTestV2")
 public class BallGrabberTestv2 extends OpMode {
@@ -116,7 +117,7 @@ public class BallGrabberTestv2 extends OpMode {
         pathFinder = new PathFinder();
         follower.setPose(startPose);
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-        comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, poseFac, true);
+        comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, poseFac, true, false);
 
         PanelsConfigurables.INSTANCE.refreshClass(this);
     }

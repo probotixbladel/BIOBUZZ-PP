@@ -36,6 +36,7 @@ public class PedroTeleOp extends OpMode{
     public ComponentShell.Alliance alliance;
     private DriveByWire driveByWire;
     private boolean robotCentric = false;
+    public boolean showcase = false;
     public static Pose startingPose;
 
     @SuppressLint("SuspiciousIndentation")
@@ -56,7 +57,7 @@ public class PedroTeleOp extends OpMode{
         follower.update();
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
         alliance = data.storedAlliance;
-        Comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, poseFac, singlePlayer);
+        Comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, poseFac, singlePlayer, showcase);
         driveByWire = new DriveByWire(Comps);
 
     }
@@ -72,34 +73,35 @@ public class PedroTeleOp extends OpMode{
             hub.clearBulkCache();
         }
 
-        if (gamepad1.dpadUpWasPressed()) {
-            robotCentric = !robotCentric;
-        }
+        if (!showcase) {
+            if (gamepad1.dpadUpWasPressed()) {
+                robotCentric = !robotCentric;
+            }
 
-        double[] driveInputs = driveByWire.getScaledInputs(
-                gamepad1.left_stick_x,
-                gamepad1.left_stick_y,
-                gamepad1.right_stick_x
-        );
+            double[] driveInputs = driveByWire.getScaledInputs(
+                    gamepad1.left_stick_x,
+                    gamepad1.left_stick_y,
+                    gamepad1.right_stick_x
+            );
 
-        if (robotCentric) {
-            follower.manual(-driveInputs[1], -driveInputs[0], -driveInputs[2]);
-        }
-        else{
-            switch(alliance) {
-                case BLUE:
-                    follower.manual(ManualDrive.fieldCentric(
-                            driveInputs[1], driveInputs[0], -driveInputs[2],
-                            follower.pose().heading(),
-                            0
-                    ));
-                    break;
-                case RED:
-                    follower.manual(ManualDrive.fieldCentric(
-                            driveInputs[1], driveInputs[0], -driveInputs[2],
-                            follower.pose().heading(),
-                            Math.PI
-                    ));
+            if (robotCentric) {
+                follower.manual(-driveInputs[1], -driveInputs[0], -driveInputs[2]);
+            } else {
+                switch (alliance) {
+                    case BLUE:
+                        follower.manual(ManualDrive.fieldCentric(
+                                driveInputs[1], driveInputs[0], -driveInputs[2],
+                                follower.pose().heading(),
+                                0
+                        ));
+                        break;
+                    case RED:
+                        follower.manual(ManualDrive.fieldCentric(
+                                driveInputs[1], driveInputs[0], -driveInputs[2],
+                                follower.pose().heading(),
+                                Math.PI
+                        ));
+                }
             }
         }
 

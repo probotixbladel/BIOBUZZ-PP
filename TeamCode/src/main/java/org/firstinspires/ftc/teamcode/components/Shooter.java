@@ -44,47 +44,47 @@ public class Shooter {
     }
 
     public void update() {
-        if(kp != Constants.Shooter.P || kd != Constants.Shooter.D || kf != Constants.Shooter.F) {
-            kp = Constants.Shooter.P;
-            kd = Constants.Shooter.D;
-            kf = Constants.Shooter.F;
-            pid = Controller.pid(kp, 0, kd).plus(Controller.proportionalFeedforward(kf));
-        }
-        Pose pose = comps.follower.pose();
-        Pose hivePos = new Pose(0, 0);
-        if (pose.y() > 72) {
-            if (comps.alliance == ComponentShell.Alliance.BLUE) {
-                hivePos = Constants.Field.HIVE_POS_BLUE_UP;
+        if (!comps.showcase) {
+            if (kp != Constants.Shooter.P || kd != Constants.Shooter.D || kf != Constants.Shooter.F) {
+                kp = Constants.Shooter.P;
+                kd = Constants.Shooter.D;
+                kf = Constants.Shooter.F;
+                pid = Controller.pid(kp, 0, kd).plus(Controller.proportionalFeedforward(kf));
             }
-            else {
-                hivePos = Constants.Field.HIVE_POS_RED_UP;
+            Pose pose = comps.follower.pose();
+            Pose hivePos = new Pose(0, 0);
+            if (pose.y() > 72) {
+                if (comps.alliance == ComponentShell.Alliance.BLUE) {
+                    hivePos = Constants.Field.HIVE_POS_BLUE_UP;
+                } else {
+                    hivePos = Constants.Field.HIVE_POS_RED_UP;
+                }
+            } else {
+                if (comps.alliance == ComponentShell.Alliance.BLUE) {
+                    hivePos = Constants.Field.HIVE_POS_BLUE_DOWN;
+                } else {
+                    hivePos = Constants.Field.HIVE_POS_RED_DOWN;
+                }
+            }
+
+            vVector = calcTargetVelocity(hivePos);
+            double v = Math.sqrt(vVector.x() * vVector.x() + vVector.y() * vVector.y() + targetVZ * targetVZ);
+
+            double shooterVel = pid.calculate(toTicksPerSec(v) + overrideOffset, toTicksPerSec(v) + overrideOffset - shooter.getVelocity());
+            comps.telemetryM.addData("targetV: ", toTicksPerSec(v) + overrideOffset);
+            comps.telemetryM.addData("Shooter calc: ", shooterVel);
+            shooter.setVelocity(shooterVel);
+            comps.telemetryM.addData("currentV: ", shooter.getVelocity());
+            if (shooter.getVelocity() < shooterVel - 200) {
+                state = ShooterState.LOW;
+            } else if (shooter.getVelocity() > shooterVel + 200) {
+                state = ShooterState.HIGH;
+            } else {
+                state = ShooterState.READY;
             }
         }
         else {
-            if (comps.alliance == ComponentShell.Alliance.BLUE) {
-                hivePos = Constants.Field.HIVE_POS_BLUE_DOWN;
-            }
-            else {
-                hivePos = Constants.Field.HIVE_POS_RED_DOWN;
-            }
-        }
-
-        vVector = calcTargetVelocity(hivePos);
-        double v = Math.sqrt(vVector.x() * vVector.x() + vVector.y() * vVector.y() + targetVZ * targetVZ);
-
-        double shooterVel = pid.calculate(toTicksPerSec(v) + overrideOffset, toTicksPerSec(v) + overrideOffset - shooter.getVelocity());
-        comps.telemetryM.addData("targetV: ", toTicksPerSec(v) + overrideOffset);
-        comps.telemetryM.addData("Shooter calc: ", shooterVel);
-        shooter.setVelocity(shooterVel);
-        comps.telemetryM.addData("currentV: ", shooter.getVelocity());
-        if (shooter.getVelocity() < shooterVel - 200) {
-            state = ShooterState.LOW;
-        }
-        else if (shooter.getVelocity() > shooterVel + 200) {
-            state = ShooterState.HIGH;
-        }
-        else {
-            state = ShooterState.READY;
+            shooter.setVelocity(500);
         }
     }
 

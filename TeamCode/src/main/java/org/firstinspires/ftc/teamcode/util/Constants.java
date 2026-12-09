@@ -41,9 +41,9 @@ public class Constants {
         public static double RES_COMP_MULT = 4.85;
         public static double SOTM_MULT = 4.4; // Random ahh multiplier this piece of shit needs smh
         public static double FLYWHEEL_RADIUS = 0.1;
-        public static double P = 20;
-        public static double D = 1;
-        public static double F = 0.0002;
+        public static double P = 21.5;
+        public static double D = 0;
+        public static double F = 0.0003;
         public static double GEAR = (double) 36 / 30;
         public static double OVERRIDE_CHANGE = 50;
     }
@@ -64,7 +64,7 @@ public class Constants {
         public static double D = 0.0001;
         public static double F = 0.00025;
         public static double READY_RANGE = 15; // how far the turret can be from its target to be "ready"
-        public static double OVERRIDE_CHANGE = 10;
+        public static double OVERRIDE_CHANGE = 1;
     }
 
     @Configurable
@@ -74,19 +74,16 @@ public class Constants {
         public static double GRAV_ACC = -9.81;
         public static double DELTA_HEIGHT = 1.2;
         public static Pose HIVE_POS_RED_DOWN = new Pose(62, 65);
-        public static Pose HIVE_POS_RED_UP = new Pose(55, 95);
+        public static Pose HIVE_POS_RED_UP = new Pose(55, 87);
         public static Pose HIVE_POS_BLUE_DOWN = new Pose(90, 60);
         public static Pose HIVE_POS_BLUE_UP = new Pose(85, 78);
     }
 
     @Configurable
     public static class Flower {
-        public static double LEFT_UP = 0.8;
+        public static double LEFT_UP = 0.85;
         public static double LEFT_BLOCK = 0.3;
-        public static double LEFT_FLOWER = 0;
-        public static double RIGHT_UP = 1-LEFT_UP;
-        public static double RIGHT_BLOCK = 1-LEFT_BLOCK;
-        public static double RIGHT_FLOWER = 1;
+        public static double LEFT_FLOWER = 0.07;
 
     }
 

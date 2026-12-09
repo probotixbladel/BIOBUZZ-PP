@@ -7,21 +7,18 @@ import org.firstinspires.ftc.teamcode.auto.AutonomousSample;
 import org.firstinspires.ftc.teamcode.components.ComponentShell;
 
 @Configurable
-@Autonomous(name = "RedHP")
-public class RedHP extends AutonomousSample {
+@Autonomous(name = "RedGardenTeam")
+public class RedGardenTeam extends AutonomousSample {
     @Override
     public void init() {
         // to start you need to define the startpose and alliance and the run the init from the autonomous sample
-        startPose = poseFac.of(8, 132, Math.toRadians(-90));
+        startPose = p.of(55, 6.75, Math.toRadians(90));
         alliance = ComponentShell.Alliance.RED;
         super.init();
 
-        Pause(10);
-        Shoot(0, 5);
-        MoveLinear(poseFac.of(8, 94, Math.toRadians(-90)), 2, true);
-        MoveLinear(poseFac.of(24, 120, Math.toRadians(0)), 2, true);
-        Shoot(0, 5);
-        MoveLinear(poseFac.of(8, 120, Math.toRadians(0)), 2, true);
-        End();
+        Pause(2);
+        Shoot();
+
+        MoveCurve(p.of(7.5, 16, Math.toRadians(270)), p.of(51.1, 31.2, 0), 1, 2, true);
     }
 }
