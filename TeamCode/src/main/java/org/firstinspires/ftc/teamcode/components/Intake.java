@@ -37,7 +37,12 @@ public class Intake {
     public void update() {
         switch (state){
             case TAKE_IN:
-                intake.setPower(Constants.Intake.INTAKE_POWER);
+                if (comps.detector.ballNum < 5) {
+                    intake.setPower(Constants.Intake.INTAKE_POWER);
+                }
+                else {
+                    intake.setPower(Constants.Intake.STATIC_POWER);
+                }
                 break;
 
             case TAKE_OUT:
@@ -46,7 +51,12 @@ public class Intake {
 
             case TAKE_STATIC:
                 if(comps.gate.state == Gate.gateState.CLOSED) {
-                    intake.setPower(Constants.Intake.STATIC_POWER);
+                    if (comps.detector.ballNum < 5) {
+                        intake.setPower(Constants.Intake.STATIC_POWER);
+                    }
+                    else {
+                        intake.setPower(Constants.Intake.OUTTAKE_POWER);
+                    }
                 }
                 else {
                     intake.setPower(Constants.Intake.INTAKE_POWER);

@@ -75,9 +75,9 @@ public class Shooter {
             comps.telemetryM.addData("Shooter calc: ", shooterVel);
             shooter.setVelocity(shooterVel);
             comps.telemetryM.addData("currentV: ", shooter.getVelocity());
-            if (shooter.getVelocity() < shooterVel - 200) {
+            if (shooter.getVelocity() < toTicksPerSec(v) + overrideOffset - 200) {
                 state = ShooterState.LOW;
-            } else if (shooter.getVelocity() > shooterVel + 200) {
+            } else if (shooter.getVelocity() > toTicksPerSec(v) + overrideOffset + 200) {
                 state = ShooterState.HIGH;
             } else {
                 state = ShooterState.READY;

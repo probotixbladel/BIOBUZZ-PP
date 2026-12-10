@@ -20,39 +20,37 @@ public class RedGardenEgo extends AutonomousSample {
         Pause(2);
         Shoot();
 
+        SetFlower(FlowerIntake.FlowerState.FLOWER);
         MoveCurve(p.of(7.5, 16, Math.toRadians(270)), p.of(34, 27, 0), 1, 2, true);
         MoveLinear(p.of(7.5, 6.75, Math.toRadians(270)), 0.5, 1, true);
-        MoveLinear(p.of(6, 15.9, Math.toRadians(270)), 1, 1, true);
-        MoveLinear(p.of(6, 6.75, Math.toRadians(270)), 0.5, 1, true);
-        WaitForBalls(4, 2);
+        WaitForBalls(4, 0.5);
 
-        MoveCurve2C(p.of(47, 124.4, Math.toRadians(90)), p.of(55.7, 43.8, 0), p.of(15.6, 91, 0), 1, 6, true);
-        Pause(0.1);
+        MoveCurve2C(p.of(60.9, 134, Math.toRadians(270)), p.of(40, 60, 0), p.of(15.6, 91, 0), 1, 6, true);
+        Pause(0.5);
         Shoot();
 
-        MoveCurve2C(p.of(18, 47, Math.toRadians(180)), p.of(15.6, 91, 0), p.of(55.7, 43.8, 0), 1, 6, true);
         SetFlower(FlowerIntake.FlowerState.FLOWER);
-        Pause(0.1);
+        MoveCurve2C(p.of(22, 47, Math.toRadians(180)), p.of(5, 120, 0), p.of(55.7, 43.8, 0), 1, 6, true);
         MoveLinear(p.of(11, 47, Math.toRadians(180)), 1, 2, true);
-        WaitForBalls(4, 2);
+        WaitForBalls(4, 0.5);
 
-        MoveLinear(p.of(18, 47, Math.toRadians(180)), 0.5, 1, true);
-        SetFlower(FlowerIntake.FlowerState.UP);
-        MoveCurve2C(p.of(47, 124.4, Math.toRadians(90)), p.of(55.7, 43.8, 0), p.of(15.6, 91, 0), 1, 6, true);
-        Pause(0.1);
+        MoveLinear(p.of(22, 47, Math.toRadians(180)), 0.5, 1, true);
+        MoveCurve2C(p.of(60.9, 134, Math.toRadians(270)), p.of(10, 60, 0), p.of(20, 80, 0), 1, 6, true);
+        Pause(0.5);
         Shoot();
 
         SetFlower(FlowerIntake.FlowerState.FLOWER);
         Pause(0.1);
+        MoveCurve(p.of(46.4, 124.3, Math.toRadians(90)), p.of(64, 114, 0), 1, 1, true);
         MoveLinear(p.of(47, 130.5, Math.toRadians(90)), 0.5, 1, true);
-        WaitForBalls(4, 2);
-
-        MoveLinear(p.of(47, 125, Math.toRadians(90)), 1, 1, true);
-        SetFlower(FlowerIntake.FlowerState.UP);
-        Pause(0.1);
+        WaitForBalls(4, 0.5);
+        MoveLinear(p.of(47, 123, Math.toRadians(90)), 1, 1, true);
+        MoveLinear(p.of(47, 130.5, Math.toRadians(90)), 1, 1, true);
+        Pause(0.5);
         Shoot();
 
-        MoveLinear(p.of(10, 115, Math.toRadians(0)), 1, 2, true);
+        MoveCurve(p.of(13, 115, Math.toRadians(0)), p.of(64, 114, 0), 1, 2, true);
+        SetFlower(FlowerIntake.FlowerState.UP);
         End();
     }
 }

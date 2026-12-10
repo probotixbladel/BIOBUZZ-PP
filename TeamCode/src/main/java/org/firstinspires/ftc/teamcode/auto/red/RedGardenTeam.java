@@ -20,5 +20,8 @@ public class RedGardenTeam extends AutonomousSample {
         Shoot();
 
         MoveCurve(p.of(7.5, 16, Math.toRadians(270)), p.of(51.1, 31.2, 0), 1, 2, true);
+        MoveLinear(p.of(7.5, 6.1, Math.toRadians(270)), 0.5, 1, true);
+        MoveLinear(p.of(7.5, 16, Math.toRadians(270)), 1, 1, true);
+        MoveLinear(p.of(7.5, 6.1, Math.toRadians(270)), 0.5, 1, true);
     }
 }

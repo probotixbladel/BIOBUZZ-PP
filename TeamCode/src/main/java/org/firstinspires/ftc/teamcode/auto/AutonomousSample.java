@@ -50,6 +50,7 @@ public class AutonomousSample extends OpMode {
     private Pose lastPose;
     private int currentStepPlayed = 0;
     private List<List<Object>> steps = new ArrayList<>();
+    public boolean mirror = false;
     public enum Actions {
         MOVE,
         FOLLOWPATH,
@@ -67,25 +68,49 @@ public class AutonomousSample extends OpMode {
         return step;
     }
     public void MoveLinear(Pose to, double speed, double time, boolean waitTilFinished) {
-        Path path = Paths.line(lastPose, to).linear(lastPose, to).with(
-                org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
-        lastPose = to;
+        Path path;
+        if (!mirror) {
+            path = Paths.line(lastPose, to).linear(lastPose, to).with(
+                    org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
+            lastPose = to;
+        }
+        else {
+            path = Paths.line(lastPose, Mirror(to)).linear(lastPose, Mirror(to)).with(
+                    org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
+            lastPose = Mirror(to);
+        }
         newStep(Actions.MOVE, path);
         newStep(Actions.FOLLOWPATH, time, waitTilFinished);
     }
 
     public void MoveCurve(Pose to, Pose control, double speed, double time, boolean waitTilFinished) {
-        Path path = Paths.curve(lastPose, control, to).linear(lastPose, to).with(
-                org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
-        lastPose = to;
+        Path path;
+        if (!mirror) {
+            path = Paths.curve(lastPose, control, to).linear(lastPose, to).with(
+                    org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
+            lastPose = to;
+        }
+        else {
+            path = Paths.curve(lastPose, Mirror(control), Mirror(to)).linear(lastPose, Mirror(to)).with(
+                    org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
+            lastPose = Mirror(to);
+        }
         newStep(Actions.MOVE, path);
         newStep(Actions.FOLLOWPATH, time, waitTilFinished);
     }
 
     public void MoveCurve2C(Pose to, Pose control1, Pose control2, double speed, double time, boolean waitTilFinished) {
-        Path path = Paths.curve(lastPose, control1, control2, to).linear(lastPose, to).with(
-                org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
-        lastPose = to;
+        Path path;
+        if (!mirror) {
+            path = Paths.curve(lastPose, control1, control2, to).linear(lastPose, to).with(
+                    org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
+            lastPose = to;
+        }
+        else {
+            path = Paths.curve(lastPose, Mirror(control1), Mirror(control2), Mirror(to)).linear(lastPose, Mirror(to)).with(
+                    org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig.maxPathSpeed.at(speed));
+            lastPose = Mirror(to);
+        }
         newStep(Actions.MOVE, path);
         newStep(Actions.FOLLOWPATH, time, waitTilFinished);
     }
@@ -176,6 +201,10 @@ public class AutonomousSample extends OpMode {
         }
     }
 
+    private Pose Mirror(Pose pos) {
+        return p.of(144 - pos.x(), 144 - pos.y(), Math.PI - pos.heading());
+    }
+
     @Override
     public void init() {
         stop = false;
@@ -192,10 +221,23 @@ public class AutonomousSample extends OpMode {
         pathTimer.reset();
 
         follower = org.firstinspires.ftc.teamcode.pedro.Constants.createFollower(hardwareMap);
-        follower.setPose(startPose);
+        if (!mirror) {
+            follower.setPose(startPose);
+        }
+        else {
+            follower.setPose(Mirror(startPose));
+        }
         lastPose = startPose;
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-        comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, p, true, false);
+        if (mirror) {
+            if (alliance == ComponentShell.Alliance.BLUE) {
+                alliance = ComponentShell.Alliance.RED;
+            }
+            else {
+                alliance = ComponentShell.Alliance.BLUE;
+            }
+        }
+            comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, p, true, false);
     }
 
     @Override
