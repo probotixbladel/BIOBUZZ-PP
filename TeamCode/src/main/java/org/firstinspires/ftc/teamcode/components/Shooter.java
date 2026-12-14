@@ -80,6 +80,11 @@ public class Shooter {
             } else {
                 state = ShooterState.READY;
             }
+            if (Constants.General.LOGGING) {
+                comps.dataLogger.put("shooter power", shooter.getPower());
+                comps.dataLogger.put("shooter velocity", shooter.getVelocity());
+                comps.dataLogger.put("shooter target velocity", shooterVel);
+            }
         }
         else {
             shooter.setVelocity(500);

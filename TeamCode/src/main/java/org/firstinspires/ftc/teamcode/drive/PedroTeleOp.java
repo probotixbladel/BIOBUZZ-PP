@@ -113,5 +113,7 @@ public class PedroTeleOp extends OpMode{
     }
 
     @Override
-    public void stop() {}
+    public void stop() {
+        Comps.stop();
+    }
 }

@@ -96,4 +96,9 @@ public class Constants {
         public static double COLOUR_4 = 145; // GREEN
         public static double BLINKTIME = 0.2;
     }
+
+    @Configurable
+    public static class General {
+        public static boolean LOGGING = false;
+    }
 }

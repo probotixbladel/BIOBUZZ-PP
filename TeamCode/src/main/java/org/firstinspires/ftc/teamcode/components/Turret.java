@@ -96,6 +96,12 @@ public class Turret {
             double calc = -pid.calculate(target, target - currentAngle);
             turretRight.setPower(calc * rightScale);
             turretLeft.setPower(calc * leftScale);
+
+            if (Constants.General.LOGGING) {
+                comps.dataLogger.put("turret angle", currentAngle);
+                comps.dataLogger.put("target angle", targetAngle);
+                comps.dataLogger.put("turret power", calc);
+            }
         }
         else {
             state = TurretState.READY;

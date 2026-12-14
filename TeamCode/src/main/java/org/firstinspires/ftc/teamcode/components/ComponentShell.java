@@ -10,6 +10,7 @@ import com.pedropathing.follower.Follower;
 import com.bylazar.telemetry.TelemetryManager;
 
 import org.firstinspires.ftc.teamcode.util.Constants;
+import org.firstinspires.ftc.teamcode.util.DataLogger;
 
 @Configurable
 public class ComponentShell {
@@ -29,6 +30,7 @@ public class ComponentShell {
     public Limelight limelight;
     public FloodGate floodgate;
     public Prism prism;
+    public DataLogger dataLogger;
     public boolean showcase;
 
     public enum Alliance {
@@ -45,6 +47,12 @@ public class ComponentShell {
         this.telemetryM = tm;
         this.singlePlayer = single;
         //this.limelight = new Limelight(hwm, tm, flw, pf);
+
+        if (Constants.General.LOGGING) {
+            DataLogger dataLogger = new DataLogger("robot_log.json");
+        }
+
+
         this.intake = new Intake(hwm, this);
         this.through = new Throughput(hwm, this);
         this.gate = new Gate(hwm, this);
@@ -239,6 +247,18 @@ public class ComponentShell {
             else {
                 through.override = false;
             }
+        }
+
+        if (Constants.General.LOGGING) {
+            dataLogger.put("pose", follower.pose());
+            dataLogger.write();
+        }
+
+    }
+
+    public void stop() {
+        if (Constants.General.LOGGING) {
+            dataLogger.close();
         }
     }
 }
