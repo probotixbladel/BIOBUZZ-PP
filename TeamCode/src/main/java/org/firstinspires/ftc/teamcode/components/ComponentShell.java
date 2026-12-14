@@ -100,13 +100,13 @@ public class ComponentShell {
             }
 
 
-            if (gamepad2.bWasPressed()) {
+            if (gamepad1.bWasPressed()) {
                 flowerIntake.state = FlowerIntake.FlowerState.BLOCK;
             }
-            else if (gamepad2.aWasPressed()) {
+            else if (gamepad1.aWasPressed()) {
                 flowerIntake.state = FlowerIntake.FlowerState.FLOWER;
             }
-            else if (gamepad2.yWasPressed()) {
+            else if (gamepad1.yWasPressed()) {
                 flowerIntake.state = FlowerIntake.FlowerState.UP;
             }
 
@@ -187,6 +187,57 @@ public class ComponentShell {
             }
             else if (gamepad1.yWasPressed()) {
                 flowerIntake.state = FlowerIntake.FlowerState.UP;
+            }
+
+            // OVERRIDES: //
+
+            // DPAD LEFT/RIGHT OVERRIDE TURRET
+            if(gamepad1.dpadLeftWasPressed()) {
+                turret.overrideOffset += Constants.Turret.OVERRIDE_CHANGE;
+            }
+            else if(gamepad1.dpadRightWasPressed()) {
+                turret.overrideOffset -= Constants.Turret.OVERRIDE_CHANGE;
+            }
+
+            // DPAD UP/DOWN OVERRIDE SHOOTER
+            if (gamepad1.dpadUpWasPressed()) {
+                shooter.overrideOffset += Constants.Shooter.OVERRIDE_CHANGE;
+            }
+            else if(gamepad1.dpadDownWasPressed()) {
+                shooter.overrideOffset -= Constants.Shooter.OVERRIDE_CHANGE;
+            }
+
+            // BACK STOP/START TURRET
+            if (gamepad1.backWasPressed()) {
+                turret.enableTurret = !turret.enableTurret;
+            }
+
+            // START RESET POSITION (IN CORNER NEXT TO HUMANPLAYER)
+            if (gamepad1.startWasPressed()) {
+                if (alliance == Alliance.BLUE) {
+                    follower.setPose(Constants.Field.BLUE_STARTPOSE);
+                }
+                else {
+                    follower.setPose(Constants.Field.RED_STARTPOSE);
+                }
+            }
+
+            // X OVERRIDE GATE
+            if (gamepad1.x) {
+                gate.override = true;
+                gate.gate.setPosition(Constants.Gate.OPEN_POS);
+            }
+            else {
+                gate.override = false;
+            }
+
+            // RIGHT BUMPER OVERRIDE THROUGHPUT
+            if (gamepad1.right_bumper) {
+                through.override = true;
+                through.through.setPower(Constants.Throughput.INTHROUGH_POWER);
+            }
+            else {
+                through.override = false;
             }
         }
     }

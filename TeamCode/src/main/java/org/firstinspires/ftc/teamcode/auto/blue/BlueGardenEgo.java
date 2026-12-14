@@ -8,4 +8,9 @@ import org.firstinspires.ftc.teamcode.auto.red.RedGardenEgo;
 @Configurable
 @Autonomous(name = "BlueGardenEgo")
 public class BlueGardenEgo extends RedGardenEgo {
+    @Override
+    public void init() {
+        mirror = true;
+        super.init();
+    }
 }

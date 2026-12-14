@@ -19,16 +19,16 @@ public class RedFlowerTeam extends AutonomousSample {
         alliance = ComponentShell.Alliance.RED;
         super.init();
 
-        Pause(4); //wachten op alliance
+        Pause(10); //wachten op alliance
         Shoot();
 
         SetFlower(FlowerIntake.FlowerState.FLOWER);
-        MoveCurve(p.of(47, 124.3, Math.toRadians(90)), p.of(50, 100, 0), 1, 1, true); //flower
-        MoveLinear(p.of(47, 130.5, Math.toRadians(90)), 0.5, 1, true);
+        MoveCurve(p.of(52, 124.3, Math.toRadians(90)), p.of(50, 100, 0), 1, 1, true); //flower
+        MoveLinear(p.of(52, 130.5, Math.toRadians(90)), 0.5, 1, true);
         WaitForBalls(4, 0.5);
 
-        MoveLinear(p.of(47, 123, Math.toRadians(90)), 1, 1, true); //shoot
-        MoveLinear(p.of(47, 130.5, Math.toRadians(90)), 1, 1, true);
+        MoveLinear(p.of(52, 123, Math.toRadians(90)), 1, 1, true); //shoot
+        MoveLinear(p.of(52, 130.5, Math.toRadians(90)), 1, 1, true);
         Pause(0.5);
         Shoot();
 

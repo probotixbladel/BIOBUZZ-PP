@@ -10,6 +10,7 @@ public class PedroTeleOpShowcase extends PedroTeleOp {
     @Override
     public void init() {
         showcase = true;
+        singlePlayer = true;
         super.init();
     }
 }

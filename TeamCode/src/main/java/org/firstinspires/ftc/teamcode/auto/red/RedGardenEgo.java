@@ -17,8 +17,10 @@ public class RedGardenEgo extends AutonomousSample {
         alliance = ComponentShell.Alliance.RED;
         super.init();
 
+        comps.shooter.overrideOffset -= 50;
         Pause(2);
         Shoot();
+        comps.shooter.overrideOffset = 0;
 
         SetFlower(FlowerIntake.FlowerState.FLOWER);
         MoveCurve(p.of(7.5, 16, Math.toRadians(270)), p.of(34, 27, 0), 1, 2, true);

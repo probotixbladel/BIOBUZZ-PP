@@ -202,7 +202,7 @@ public class AutonomousSample extends OpMode {
     }
 
     private Pose Mirror(Pose pos) {
-        return p.of(144 - pos.x(), 144 - pos.y(), Math.PI - pos.heading());
+        return p.of(144 - pos.x(), 144 - pos.y(), Math.PI + pos.heading());
     }
 
     @Override

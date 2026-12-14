@@ -41,7 +41,7 @@ public class Intake {
                     intake.setPower(Constants.Intake.INTAKE_POWER);
                 }
                 else {
-                    intake.setPower(Constants.Intake.STATIC_POWER);
+                    intake.setPower(Constants.Intake.OUTTAKE_POWER);
                 }
                 break;
 

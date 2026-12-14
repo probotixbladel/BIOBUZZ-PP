@@ -85,6 +85,7 @@ public class Shooter {
         }
         else {
             shooter.setVelocity(500);
+            state = ShooterState.READY;
         }
     }
 

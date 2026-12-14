@@ -19,8 +19,10 @@ public class RedGardenTeam extends AutonomousSample {
         alliance = ComponentShell.Alliance.RED;
         super.init();
 
+        comps.shooter.overrideOffset -= 50;
         Pause(2);
         Shoot();
+        comps.shooter.overrideOffset = 0;
 
         SetFlower(FlowerIntake.FlowerState.FLOWER);
         MoveCurve(p.of(7.5, 16, Math.toRadians(270)), p.of(34, 27, 0), 1, 2, true); //garden
@@ -30,7 +32,7 @@ public class RedGardenTeam extends AutonomousSample {
 
         MoveCurve(p.of(55, 10, Math.toRadians(90)), p.of(30, 30, 0), 1, 2, true); //shoot
         SetFlower(FlowerIntake.FlowerState.UP);
-        Pause(4); //wachten op tip van de ander
+        Pause(12); //wachten op tip van de ander
         Shoot();
 
         SetFlower(FlowerIntake.FlowerState.FLOWER);
@@ -42,7 +44,7 @@ public class RedGardenTeam extends AutonomousSample {
         Pause(1);
         Shoot();
 
-        MoveCurve(p.of(13, 115, Math.toRadians(0)), p.of(10, 32, 0), 1, 2, true); //park
+        MoveCurve(p.of(13, 110, Math.toRadians(0)), p.of(10, 32, 0), 1, 2, true); //park
         SetFlower(FlowerIntake.FlowerState.UP);
 
         End();

@@ -7,9 +7,9 @@ import com.pedropathing.math.Pose;
 public class Constants {
     @Configurable
     public static class Intake {
-        public static double INTAKE_POWER = 0.8;
+        public static double INTAKE_POWER = 1;
         public static double STATIC_POWER = 0;
-        public static double OUTTAKE_POWER = -0.8;
+        public static double OUTTAKE_POWER = -1;
     }
 
     @Configurable
@@ -69,8 +69,8 @@ public class Constants {
 
     @Configurable
     public static class Field {
-        public static Pose BLUE_STARTPOSE = new Pose(137, 7, Math.toRadians(180));
-        public static Pose RED_STARTPOSE = new Pose(7, 137, Math.toRadians(0));
+        public static Pose BLUE_STARTPOSE = new Pose(134, 84, Math.toRadians(180));
+        public static Pose RED_STARTPOSE = new Pose(5, 64, Math.toRadians(0));
         public static double GRAV_ACC = -9.81;
         public static double DELTA_HEIGHT = 1.2;
         public static Pose HIVE_POS_RED_DOWN = new Pose(62, 65);
