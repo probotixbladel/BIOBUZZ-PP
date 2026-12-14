@@ -72,12 +72,10 @@ public class Turret {
                     hivePos = Constants.Field.HIVE_POS_RED_DOWN;
                 }
             }
-            Pose vectorV = comps.shooter.getVVector();
-            Pose targetPose = new Pose(comps.follower.pose().x() + vectorV.x(), comps.follower.pose().y() + vectorV.y());
             // WE NORMALIZE ALL ANGLES SO ITS LOCAL TO THE ROBOTS ROTATION AND START AT MINANGLE SO IT CANT MATHEMATICALLY TURN FROM MIN TO MAX AND VICE VERSA
             double currentAngle = getAngle(anIn_Right, anIn_Left) - Constants.Turret.MIN_ANGLE;
             double testTargetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(hivePos.y() - pose.y(), hivePos.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE);
-            double targetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(targetPose.y() - pose.y(), targetPose.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE + overrideOffset);
+            double targetAngle = wrap360(wrap360(Math.toDegrees(Math.atan2(hivePos.y() - pose.y(), hivePos.x() - pose.x())) - Math.toDegrees(pose.heading())) - Constants.Turret.MIN_ANGLE + overrideOffset);
             comps.telemetryM.addData("Difference new -oldangle", targetAngle - testTargetAngle);
             double maxNorm = wrap360(wrap360(Constants.Turret.RANGE + Constants.Turret.MIN_ANGLE) - Constants.Turret.MIN_ANGLE);
             comps.telemetryM.addData("turretAngle: ", currentAngle);
