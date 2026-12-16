@@ -31,6 +31,7 @@ public class ComponentShell {
     public FloodGate floodgate;
     public Prism prism;
     public DataLogger dataLogger;
+    public GlobalShutter globalShutter;
     public boolean showcase;
 
     public enum Alliance {
@@ -62,6 +63,7 @@ public class ComponentShell {
         this.flowerIntake = new FlowerIntake(hwm);
         this.floodgate = new FloodGate(hardwareMap);
         this.prism = new Prism(hardwareMap, this);
+        this.globalShutter = new GlobalShutter(hardwareMap, this);
     }
 
     @SuppressLint("SuspiciousIndentation")
@@ -87,6 +89,7 @@ public class ComponentShell {
         gate.update();
         floodgate.update();
         prism.update();
+        globalShutter.update();
     }
 
     public void updateTeleop(Gamepad gamepad1, Gamepad gamepad2) {

@@ -52,19 +52,25 @@ public class Constants {
     public static class Turret {
         public static double ENC_DIR_LEFT = -1;
         public static double ENC_DIR_RIGHT = -1;
-        public static double MIN_ANGLE = 170;          // robot-relative (0 = facing front) [0-360]
-        public static double RANGE = 359.99999999999; //groter dan 360 en hij fucked zichzelf, fiks die shit ofzo
+        public static double MIN_ANGLE = 180;          // robot-relative (0 = facing front) [0-360]
+        public static double RANGE = 450;
         public static double ZERO_OFFSET = 180; // this shi is measured
         public static double ZERO_OFFSET_RIGHT = -0.232;
         public static double ZERO_OFFSET_LEFT = -0.108;
 
         public static final double RATIO_RIGHT = 12.0 / 15.0; // enc/turret
         public static final double RATIO_LEFT = 10.0 / 12.0;
-        public static double P = 0.005;
-        public static double D = 0.0001;
-        public static double F = 0.00025;
+        public static double P_POS = 0.003;
+        public static double D_POS = 0.0002;
+        public static double KS = 0.04;
+        public static double KV = 0.00055;
+        public static double KA = 0.00004;
         public static double READY_RANGE = 15; // how far the turret can be from its target to be "ready"
         public static double OVERRIDE_CHANGE = 1;
+        public static boolean TUNING = false;
+        public static double TUNE_VEL = 5;
+        public static double TUNE_ACC = 0;
+
     }
 
     @Configurable
@@ -75,7 +81,7 @@ public class Constants {
         public static double DELTA_HEIGHT = 1.2;
         public static Pose HIVE_POS_RED_DOWN = new Pose(62, 65);
         public static Pose HIVE_POS_RED_UP = new Pose(55, 80);
-        public static Pose HIVE_POS_BLUE_DOWN = new Pose(90, 60);
+        public static Pose HIVE_POS_BLUE_DOWN = new Pose(80, 60);
         public static Pose HIVE_POS_BLUE_UP = new Pose(85, 78);
     }
 
