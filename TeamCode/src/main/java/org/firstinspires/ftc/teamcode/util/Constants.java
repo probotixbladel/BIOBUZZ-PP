@@ -104,6 +104,13 @@ public class Constants {
     }
 
     @Configurable
+    public static class GlobalShutter {
+        public static double FOV = 70;
+        public static double H = 800;
+        public static double W = 1280;
+    }
+
+    @Configurable
     public static class General {
         public static boolean LOGGING = false;
     }

@@ -5,6 +5,7 @@ import android.util.Size;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.util.Constants;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -18,25 +19,29 @@ public class GlobalShutter {
     private AprilTagProcessor tagProcessor;
     private HardwareMap hardwareMap;
     private ComponentShell comps;
+    double fx = (Constants.GlobalShutter.W / 2) / Math.tan(Math.toRadians(Constants.GlobalShutter.FOV / 2));
     public GlobalShutter (HardwareMap hwm, ComponentShell cmps) {
         this.hardwareMap = hwm;
         this.comps = cmps;
-        portal = new VisionPortal.Builder()
+        this.tagProcessor = new AprilTagProcessor.Builder()
+                .setLensIntrinsics(fx, fx, Constants.GlobalShutter.W / 2, Constants.GlobalShutter.H / 2)   // fx, fy, cx, cy (pixels)
+                .setDrawTagID(true)
+                .build();   // uses the current game's tag library by default
+
+        this.portal = new VisionPortal.Builder()
                 .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))  // your configured name
                 .setStreamFormat(VisionPortal.StreamFormat.MJPEG)
-                .setCameraResolution(new Size(1280, 800))
+                .setCameraResolution(new Size((int) Constants.GlobalShutter.W, (int) Constants.GlobalShutter.H))
                 .addProcessor(tagProcessor)
                 .enableLiveView(true)
                 .build();
 
-        this.tagProcessor = new AprilTagProcessor.Builder()
-                .setDrawTagID(true)
-                .build();   // uses the current game's tag library by default
     }
 
     public void update() {
 
         List<AprilTagDetection> currentDetections = tagProcessor.getDetections();
+        comps.telemetryM.addData("cam", portal.getCameraState());
         comps.telemetryM.addData("# AprilTags Detected", currentDetections.size());
 
         // Step through the list of detections and display info for each one.
