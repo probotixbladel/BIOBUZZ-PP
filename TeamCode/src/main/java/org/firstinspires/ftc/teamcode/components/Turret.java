@@ -158,6 +158,10 @@ public class Turret {
         return turns * 360 + 360; // Its zero is one turn less than it actually is
     }
 
+    public double getHeading() {
+        return Math.toRadians(wrap360(getAngle(anIn_Right, anIn_Left) + Math.toDegrees(comps.follower.pose().heading())));
+    }
+
     private double wrap01(double val) {
         return val - Math.floor(val);
     }

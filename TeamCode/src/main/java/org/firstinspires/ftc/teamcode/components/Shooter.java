@@ -71,6 +71,7 @@ public class Shooter {
             double shooterVel = pid.calculate(toTicksPerSec(v) + overrideOffset, toTicksPerSec(v) + overrideOffset - shooter.getVelocity());
             comps.telemetryM.addData("targetV: ", toTicksPerSec(v) + overrideOffset);
             comps.telemetryM.addData("Shooter calc: ", shooterVel);
+            shooterVel = Math.min(shooterVel, Constants.Shooter.MAX_VEL);
             shooter.setVelocity(shooterVel);
             comps.telemetryM.addData("currentV: ", shooter.getVelocity());
             if (shooter.getVelocity() < toTicksPerSec(v) + overrideOffset - 200) {

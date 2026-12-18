@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.components;
 
 import android.util.Size;
 
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -19,7 +20,13 @@ public class GlobalShutter {
     private AprilTagProcessor tagProcessor;
     private HardwareMap hardwareMap;
     private ComponentShell comps;
+    public Pose camPos = new Pose(0, 0);
     double fx = (Constants.GlobalShutter.W / 2) / Math.tan(Math.toRadians(Constants.GlobalShutter.FOV / 2));
+    public HivePos hive = HivePos.SCORING;
+    public enum HivePos{
+        AUDIENCE,
+        SCORING
+    }
     public GlobalShutter (HardwareMap hwm, ComponentShell cmps) {
         this.hardwareMap = hwm;
         this.comps = cmps;
@@ -36,14 +43,22 @@ public class GlobalShutter {
                 .enableLiveView(true)
                 .build();
 
+        if (comps.alliance == ComponentShell.Alliance.BLUE) {
+            hive = HivePos.SCORING;
+        }
+        else {
+            hive = HivePos.AUDIENCE;
+        }
     }
 
     public void update() {
 
+        comps.telemetryM.addData("Tag pos: ", camPos);
+
         List<AprilTagDetection> currentDetections = tagProcessor.getDetections();
         comps.telemetryM.addData("cam", portal.getCameraState());
         comps.telemetryM.addData("# AprilTags Detected", currentDetections.size());
-
+        boolean seenAprilTag = false;
         // Step through the list of detections and display info for each one.
         for (AprilTagDetection detection : currentDetections) {
             if (detection instanceof AprilTagSingleDetection) {
@@ -65,6 +80,73 @@ public class GlobalShutter {
                 comps.telemetryM.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
                 comps.telemetryM.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
                 comps.telemetryM.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+
+                if(comps.alliance == ComponentShell.Alliance.BLUE) {
+                    if (clusterDet.metadata.name.contains("BLUE")) {
+                        seenAprilTag = true;
+                        if (comps.follower.pose().y() > 72) {
+                            hive = HivePos.SCORING;
+                        }
+                        else {
+                            hive = HivePos.AUDIENCE;
+                        }
+                    }
+                }
+                else {
+                    if (clusterDet.metadata.name.contains("RED")) {
+                        seenAprilTag = true;
+                        if (comps.follower.pose().y() > 72) {
+                            hive = HivePos.SCORING;
+                        }
+                        else {
+                            hive = HivePos.AUDIENCE;
+                        }
+                    }
+                }
+
+                if (clusterDet.metadata.name.equals("BLUE AUDIENCE")) {
+                    double z_1 = Math.cos(Math.toRadians(Constants.GlobalShutter.ALPHA)) * detection.ftcPose.z;
+                    double h_1 = Math.sin(Math.toRadians(Constants.GlobalShutter.ALPHA)) * detection.ftcPose.y;
+                    double h = Constants.GlobalShutter.H_CAM / 2.54 + h_1 + z_1;
+                    comps.telemetryM.addData("AprilTag height", h);
+
+                    double alpha = Math.toRadians(Constants.GlobalShutter.ALPHA);
+                    double th = comps.turret.getHeading();   // camera's field heading, rad
+                    // if getHeading() is already the absolute field heading, use just that
+
+                    // tag position relative to the turret pivot (inches)
+                    double fwd = Constants.GlobalShutter.FORWARD_OFFSET / 2.54
+                            + Math.cos(alpha) * detection.ftcPose.y
+                            - Math.sin(alpha) * detection.ftcPose.z;
+                    double right = Constants.GlobalShutter.LATERAL_OFFSET / 2.54      // positive if the camera is right of the pivot
+                            + detection.ftcPose.x;
+
+                    // rotate into the field frame (heading counterclockwise from +x)
+                    double dx = fwd * Math.cos(th) + right * Math.sin(th);
+                    double dy = fwd * Math.sin(th) - right * Math.cos(th);
+
+                    camPos = new Pose(94 - dx, 60 - dy);
+                    comps.telemetryM.addLine(String.format("Tag pos %6.1f %6.1f", 94 - dx, 60 - dy));
+                }
+            }
+        }
+
+        if(!seenAprilTag) {
+            if (comps.alliance == ComponentShell.Alliance.BLUE) {
+                if (comps.follower.pose().y() > 72) {
+                    hive = HivePos.AUDIENCE;
+                }
+                else {
+                    hive = HivePos.SCORING;
+                }
+            }
+            else {
+                if (comps.follower.pose().y() > 72) {
+                    hive = HivePos.AUDIENCE;
+                }
+                else {
+                    hive = HivePos.SCORING;
+                }
             }
         }
     }

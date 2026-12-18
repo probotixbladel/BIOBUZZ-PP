@@ -46,14 +46,15 @@ public class Constants {
         public static double F = 0.0003;
         public static double GEAR = (double) 36 / 30;
         public static double OVERRIDE_CHANGE = 50;
+        public static double MAX_VEL = 2000;
     }
 
     @Configurable
     public static class Turret {
         public static double ENC_DIR_LEFT = -1;
         public static double ENC_DIR_RIGHT = -1;
-        public static double MIN_ANGLE = 180;          // robot-relative (0 = facing front) [0-360]
-        public static double RANGE = 450;
+        public static double MIN_ANGLE = 160;          // robot-relative (0 = facing front) [0-360]
+        public static double RANGE = 380;
         public static double ZERO_OFFSET = 180; // this shi is measured
         public static double ZERO_OFFSET_RIGHT = -0.232;
         public static double ZERO_OFFSET_LEFT = -0.108;
@@ -108,6 +109,10 @@ public class Constants {
         public static double FOV = 70;
         public static double H = 800;
         public static double W = 1280;
+        public static double H_CAM = 27.5;
+        public static double ALPHA = 20;
+        public static double FORWARD_OFFSET = 5.5;
+        public static double LATERAL_OFFSET = 9.8;
     }
 
     @Configurable
