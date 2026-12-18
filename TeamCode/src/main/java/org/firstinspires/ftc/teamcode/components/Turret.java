@@ -41,7 +41,6 @@ public class Turret {
 
 
     public Turret(HardwareMap hwm, ComponentShell comps) {
-        // the strings are the device names in the Robot Configuration: left unchanged on purpose
         this.turretRight = hwm.get(CRServo.class, "turretRight");
         this.turretLeft = hwm.get(CRServo.class, "turretLeft");
         this.anIn_Right = hwm.get(AnalogInput.class, "anInRight");

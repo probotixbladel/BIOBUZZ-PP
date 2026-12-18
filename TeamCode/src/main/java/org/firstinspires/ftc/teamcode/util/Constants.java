@@ -113,6 +113,10 @@ public class Constants {
         public static double ALPHA = 20;
         public static double FORWARD_OFFSET = 5.5;
         public static double LATERAL_OFFSET = 9.8;
+        public static Pose BLUE_AUDIENCE_TAG = new Pose(84, 60);
+        public static Pose BLUE_SCORING_TAG = new Pose(84, 82);
+        public static Pose RED_AUDIENCE_TAG = new Pose(58, 60);
+        public static Pose RED_SCORING_TAG = new Pose(58, 82);
     }
 
     @Configurable
