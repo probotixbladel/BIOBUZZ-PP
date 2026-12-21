@@ -39,24 +39,32 @@ public class Throughput {
             switch (state) {
                 case STATIC_THROUGH:
                     if (comps.gate.state == Gate.gateState.CLOSED) {
-                        through.setPower(Constants.Throughput.STATIC_POWER);
+                        setPowerBufferd(Constants.Throughput.STATIC_POWER);
                     } else {
-                        through.setPower(Constants.Throughput.INTHROUGH_POWER);
+                        setPowerBufferd(Constants.Throughput.SHOOTTHROUGH_POWER);
                     }
                     break;
 
                 case IN_THROUGH:
-                    if (!comps.detector.topBalls() || comps.gate.state == Gate.gateState.OPENED) {
-                        through.setPower(Constants.Throughput.INTHROUGH_POWER);
+                    if (!comps.detector.topBalls() ) {
+                        setPowerBufferd(Constants.Throughput.INTHROUGH_POWER);
+                    } else if (comps.gate.state == Gate.gateState.OPENED) {
+                        setPowerBufferd(Constants.Throughput.SHOOTTHROUGH_POWER);
                     } else {
-                        through.setPower(Constants.Throughput.STATIC_POWER);
+                        setPowerBufferd(Constants.Throughput.STATIC_POWER);
                     }
                     break;
 
                 case OUT_THROUGH:
-                    through.setPower(Constants.Throughput.OUTTHROUGH_POWER);
+                    setPowerBufferd(Constants.Throughput.OUTTHROUGH_POWER);
                     break;
             }
+        }
+    }
+
+    public void setPowerBufferd(double newPower) {
+        if (through.getPower() != newPower) {
+            through.setPower(newPower);
         }
     }
 }

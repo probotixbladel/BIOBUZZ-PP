@@ -20,6 +20,7 @@ public class Intake {
     public DcMotorEx intake;
     private ComponentShell comps;
     public intakeState state = intakeState.TAKE_STATIC;
+    public double lastPower = 0;
     public enum intakeState {
         TAKE_IN,
         TAKE_OUT,
@@ -38,30 +39,41 @@ public class Intake {
         switch (state){
             case TAKE_IN:
                 if (comps.detector.ballNum < 5) {
-                    intake.setPower(Constants.Intake.INTAKE_POWER);
+                    if (comps.gate.state == Gate.gateState.CLOSED) {
+                        setPowerBufferd(Constants.Intake.INTAKE_POWER);
+                    } else {
+                        setPowerBufferd(Constants.Intake.SHOOT_INTAKE_POWER);
+                    }
                 }
                 else {
-                    intake.setPower(Constants.Intake.OUTTAKE_POWER);
+                    setPowerBufferd(Constants.Intake.OUTTAKE_POWER);
                 }
                 break;
 
             case TAKE_OUT:
-                intake.setPower(Constants.Intake.OUTTAKE_POWER);
+                setPowerBufferd(Constants.Intake.OUTTAKE_POWER);
                 break;
 
             case TAKE_STATIC:
                 if(comps.gate.state == Gate.gateState.CLOSED) {
                     if (comps.detector.ballNum < 5) {
-                        intake.setPower(Constants.Intake.STATIC_POWER);
+                        setPowerBufferd(Constants.Intake.STATIC_POWER);
                     }
                     else {
-                        intake.setPower(Constants.Intake.OUTTAKE_POWER);
+                        setPowerBufferd(Constants.Intake.OUTTAKE_POWER);
                     }
                 }
                 else {
-                    intake.setPower(Constants.Intake.INTAKE_POWER);
+                    setPowerBufferd(Constants.Intake.SHOOT_INTAKE_POWER);
                 }
                 break;
+        }
+    }
+
+    public void setPowerBufferd(double newPower) {
+        if (lastPower != newPower) {
+            intake.setPower(newPower);
+            lastPower = newPower;
         }
     }
 }

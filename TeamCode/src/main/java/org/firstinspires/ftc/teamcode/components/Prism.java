@@ -49,7 +49,9 @@ public class Prism {
                 hue = Constants.Prism.COLOUR_4;
                 break;
         }
-        prism.setPosition(hueToPosition(hue));
+        if (prism.getPosition() != hueToPosition(hue)) {
+            prism.setPosition(hueToPosition(hue));
+        }
     }
 
     // hue: 0-360 degrees (0 = red, 120 = green, 240 = blue)

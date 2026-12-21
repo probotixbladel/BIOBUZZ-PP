@@ -38,7 +38,7 @@ public class GlobalShutter {
 
         this.portal = new VisionPortal.Builder()
                 .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))  // your configured name
-                .setStreamFormat(VisionPortal.StreamFormat.MJPEG)
+                .setStreamFormat(VisionPortal.StreamFormat.YUY2)
                 .setCameraResolution(new Size((int) Constants.GlobalShutter.W, (int) Constants.GlobalShutter.H))
                 .addProcessor(tagProcessor)
                 .enableLiveView(true)
@@ -53,7 +53,6 @@ public class GlobalShutter {
     }
 
     public void update() {
-
         comps.telemetryM.addData("Tag pos: ", camPos);
         comps.telemetryM.addData("hivePos: ", hive);
 

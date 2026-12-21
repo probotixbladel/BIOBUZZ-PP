@@ -40,7 +40,9 @@ public class Gate {
             switch (state) {
                 case OPENED:
                     if (comps.shooter.state == Shooter.ShooterState.READY) {
-                        gate.setPosition(Constants.Gate.OPEN_POS);
+                        if (gate.getPosition() != Constants.Gate.OPEN_POS) {
+                            gate.setPosition(Constants.Gate.OPEN_POS);
+                        }
                     }
                     if (Timer.seconds() > Constants.Gate.MAX_SHOOT_TIME || comps.detector.ballNum < 1
                             || comps.shooter.posState == Shooter.PosState.MISS
@@ -49,7 +51,9 @@ public class Gate {
                     }
                     break;
                 case CLOSED:
-                    gate.setPosition(Constants.Gate.CLOSE_POS);
+                    if (gate.getPosition() != Constants.Gate.CLOSE_POS) {
+                        gate.setPosition(Constants.Gate.CLOSE_POS);
+                    }
                     Timer.reset();
                     break;
             }

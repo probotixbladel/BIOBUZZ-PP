@@ -48,6 +48,8 @@ public class Shooter {
                 kp = Constants.Shooter.P;
                 kd = Constants.Shooter.D;
                 kf = Constants.Shooter.F;
+                shooter.setVelocityPIDFCoefficients( kp, 0, kd, kf);
+
                 pid = Controller.pid(kp, 0, kd).plus(Controller.proportionalFeedforward(kf));
             }
             Pose pose = comps.follower.pose();
@@ -68,11 +70,18 @@ public class Shooter {
 
             double v = calcTargetVelocity(hivePos);
 
-            double shooterVel = pid.calculate(toTicksPerSec(v) + overrideOffset, toTicksPerSec(v) + overrideOffset - shooter.getVelocity());
+            //double shooterVel = pid.calculate(toTicksPerSec(v) + overrideOffset, toTicksPerSec(v) + overrideOffset - shooter.getVelocity());
+            comps.telemetryM.addData("v: ", v);
             comps.telemetryM.addData("targetV: ", toTicksPerSec(v) + overrideOffset);
-            comps.telemetryM.addData("Shooter calc: ", shooterVel);
-            shooterVel = Math.min(shooterVel, Constants.Shooter.MAX_VEL);
-            shooter.setVelocity(shooterVel);
+            comps.telemetryM.addData("posState ", posState);
+            //comps.telemetryM.addData("Shooter calc: ", shooterVel);
+            //shooterVel = Math.min(shooterVel, Constants.Shooter.MAX_VEL);
+            if (comps.follower.pose().y() < 70 + Constants.Shooter.MIDLE_SPACE & comps.follower.pose().y() > 70 - Constants.Shooter.MIDLE_SPACE)
+            {
+                shooter.setVelocity(Constants.Shooter.MIDLE_SPEED);
+            } else {
+                shooter.setVelocity(toTicksPerSec(v) + overrideOffset);
+            }
             comps.telemetryM.addData("currentV: ", shooter.getVelocity());
             if (shooter.getVelocity() < toTicksPerSec(v) + overrideOffset - 200) {
                 state = ShooterState.LOW;
@@ -84,7 +93,7 @@ public class Shooter {
             if (Constants.General.LOGGING) {
                 comps.dataLogger.put("shooter power", shooter.getPower());
                 comps.dataLogger.put("shooter velocity", shooter.getVelocity());
-                comps.dataLogger.put("shooter target velocity", shooterVel);
+                //comps.dataLogger.put("shooter target velocity", shooterVel);
             }
         }
         else {

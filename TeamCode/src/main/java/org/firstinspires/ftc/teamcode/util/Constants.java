@@ -10,6 +10,7 @@ public class Constants {
         public static double INTAKE_POWER = 1;
         public static double STATIC_POWER = 0;
         public static double OUTTAKE_POWER = -1;
+        public static double SHOOT_INTAKE_POWER = 1;
     }
 
     @Configurable
@@ -17,6 +18,8 @@ public class Constants {
         public static double INTHROUGH_POWER = 0.8;
         public static double STATIC_POWER = 0;
         public static double OUTTHROUGH_POWER = -0.8;
+        public static double SHOOTTHROUGH_POWER = 1;
+
     }
 
     @Configurable
@@ -36,14 +39,16 @@ public class Constants {
 
     @Configurable
     public static class Shooter {
+        public static double MIDLE_SPEED = 1230;
+        public static double MIDLE_SPACE = 35;
         public static final double TICKS_PER_REV = 28;
         public static double SHOOTER_ANGLE = 73;
         public static double RES_COMP_MULT = 4.55;
         public static double SOTM_MULT = 4.4; // Random ahh multiplier this piece of shit needs smh
         public static double FLYWHEEL_RADIUS = 0.1;
-        public static double P = 21.5;
+        public static double P = 250;
         public static double D = 0;
-        public static double F = 0.0003;
+        public static double F = 10;
         public static double GEAR = (double) 36 / 30;
         public static double OVERRIDE_CHANGE = 50;
         public static double MAX_VEL = 2000;
@@ -63,9 +68,9 @@ public class Constants {
         public static final double RATIO_LEFT = 10.0 / 12.0;
         public static double P_POS = 0.003;
         public static double D_POS = 0.0002;
-        public static double KS = 0.04;
-        public static double KV = 0.00055;
-        public static double KA = 0.00004;
+        public static double KS = 0.03;
+        public static double KV = 0.0004;
+        public static double KA = 0.000015;
         public static double READY_RANGE = 15; // how far the turret can be from its target to be "ready"
         public static double OVERRIDE_CHANGE = 1;
         public static boolean TUNING = false;

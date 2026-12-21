@@ -15,6 +15,7 @@ import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import android.annotation.SuppressLint;
 
@@ -38,7 +39,8 @@ public class PedroTeleOp extends OpMode{
     private boolean robotCentric = false;
     public boolean showcase = false;
     public static Pose startingPose;
-
+    private double lastTime = 0;
+    private ElapsedTime timer = new ElapsedTime();
     @SuppressLint("SuspiciousIndentation")
     @Override
     public void init() {
@@ -73,6 +75,7 @@ public class PedroTeleOp extends OpMode{
             hub.clearBulkCache();
         }
 
+
         if (!showcase) {
             if (gamepad1.dpadUpWasPressed()) {
                 robotCentric = !robotCentric;
@@ -104,10 +107,14 @@ public class PedroTeleOp extends OpMode{
                 }
             }
         }
-
+        lastTime = timer.milliseconds();
         Comps.updateTeleop(gamepad1, gamepad2);
+        telemetryM.addData("looptime", timer.milliseconds() - lastTime);
+
         follower.update();
         telemetryM.addData("teleopAl: ", alliance);
+
+
 
         telemetryM.update();
     }

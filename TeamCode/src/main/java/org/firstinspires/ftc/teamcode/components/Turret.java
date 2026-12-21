@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.util.Constants;
 
@@ -16,6 +17,7 @@ public class Turret {
     public CRServo turretRight;
     public CRServo turretLeft;
     private ElapsedTime loopTime = new ElapsedTime();
+    private VoltageSensor battery;
     private final AnalogInput anIn_Right;
     private final AnalogInput anIn_Left;
     private final ComponentShell comps;
@@ -45,6 +47,7 @@ public class Turret {
         this.turretLeft = hwm.get(CRServo.class, "turretLeft");
         this.anIn_Right = hwm.get(AnalogInput.class, "anInRight");
         this.anIn_Left = hwm.get(AnalogInput.class, "anInLeft");
+        this.battery = hwm.voltageSensor.iterator().next();
 
         turretLeft.setDirection(DcMotorSimple.Direction.FORWARD);
         turretRight.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -115,17 +118,17 @@ public class Turret {
                 target = tuningTarget;
             }
 
-            double maxRatio = Math.max(Constants.Turret.RATIO_RIGHT, Constants.Turret.RATIO_LEFT);
-            double rightScale = Constants.Turret.RATIO_RIGHT / maxRatio;   // 1.0
-            double leftScale = Constants.Turret.RATIO_LEFT / maxRatio;    // 0.96
+            //double maxRatio = Math.max(Constants.Turret.RATIO_RIGHT, Constants.Turret.RATIO_LEFT);
+            //double rightScale = Constants.Turret.RATIO_RIGHT / maxRatio;   // 1.0
+            //double leftScale = Constants.Turret.RATIO_LEFT / maxRatio;    // 0.96
 
             double error = target - currentAngle;
             double v = (target - lastTarget) / dt;
             double a = (v - lastV) / dt;
 
             double calc = pid.calculate(target, error) + Constants.Turret.KS * Math.signum(error) + Constants.Turret.KV * v + Constants.Turret.KA * a;
-            turretRight.setPower(calc * rightScale);
-            turretLeft.setPower(calc * leftScale);
+            turretRight.setPower((calc / battery.getVoltage()) * 12);// * rightScale);
+            turretLeft.setPower((calc / battery.getVoltage()) * 12);// * leftScale);
 
             lastTarget = target;
             lastV = v;

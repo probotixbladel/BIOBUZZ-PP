@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.api.PoseFactory;
+import com.pedropathing.controllers.Controller;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -31,6 +32,9 @@ public class Puppit extends OpMode {
     private Follower follower;
     private ComponentShell Comps;
     private TelemetryManager telemetryM;
+    private double kp;
+    private double kd;
+    private double kf;
 
     // VARIABLES TO TUNE:
     public static double INTAKE_POWER;
@@ -71,12 +75,16 @@ public class Puppit extends OpMode {
         Comps.flowerIntake.flowerLeft.setPosition(FLOWER_POS_LEFT);
         Comps.flowerIntake.flowerRight.setPosition(1 - FLOWER_POS_LEFT);
 
+
+
+
         telemetryM.addData("Intake: ", INTAKE_POWER);
         telemetryM.addData("Through: ", THROUGH_POWER);
         telemetryM.addData("Gate: ", GATE_POS);
         telemetryM.addData("Vx", Comps.follower.velocity().vx);
-        /*telemetryM.addData("Shooter: ", SHOOTER_SPEED);
-        telemetryM.addData("Turret a, b: ", new double[]{TURRET_A_SPEED, TURRET_B_SPEED});
+        telemetryM.addData("Shooter: ", SHOOTER_SPEED);
+        telemetryM.addData("Shooter speed: ", Comps.shooter.shooter.getVelocity());
+        /*telemetryM.addData("Turret a, b: ", new double[]{TURRET_A_SPEED, TURRET_B_SPEED});
         telemetryM.addData("detecting: ", Comps.detector.findBallNum());
         telemetryM.addData("Pos= ", follower.pose());
         telemetryM.addData("al: ", Comps.alliance);
