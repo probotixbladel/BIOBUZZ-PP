@@ -50,7 +50,7 @@ public class ComponentShell {
         //this.limelight = new Limelight(hwm, tm, flw, pf);
 
         if (Constants.General.LOGGING) {
-            DataLogger dataLogger = new DataLogger("robot_log.json");
+            dataLogger = new DataLogger("robot_log.txt");
         }
 
 
@@ -70,15 +70,17 @@ public class ComponentShell {
     public void update() {
 
         //limelight.update();
-        telemetryM.addData("detecting: ", detector.ballNum);
-        telemetryM.addData("Pos= ", follower.pose());
-        telemetryM.addData("al: ", alliance);
-        telemetryM.addData("Vx", follower.velocity().vx);
-        telemetryM.addData("SHOOTER: ", shooter.state);
-        telemetryM.addData("GATE: ", gate.state);
-        telemetryM.addData("TURRET: ", turret.state);
-        telemetryM.addData("INZONE: ", shooter.posState);
-        telemetryM.addData("FloodgateCurrent", floodgate.floodGateCurrent);
+        if (Constants.General.TELEMETRY) {
+            telemetryM.addData("detecting: ", detector.ballNum);
+            telemetryM.addData("Pos= ", follower.pose());
+            telemetryM.addData("al: ", alliance);
+            telemetryM.addData("Vx", follower.velocity().vx);
+            telemetryM.addData("SHOOTER: ", shooter.state);
+            telemetryM.addData("GATE: ", gate.state);
+            telemetryM.addData("TURRET: ", turret.state);
+            telemetryM.addData("INZONE: ", shooter.posState);
+            telemetryM.addData("FloodgateCurrent", floodgate.floodGateCurrent);
+        }
 
         intake.update();
         through.update();

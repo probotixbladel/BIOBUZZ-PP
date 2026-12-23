@@ -95,18 +95,18 @@ public class DataLogger {
 				.replace("\t", "\\t");
 	}
 
+
 	private File getUniqueFile(String fileName) {
-		File f = new File(AppUtil.FIRST_FOLDER, fileName);
-		if (!f.exists()) return f;
+		File dir = new File(AppUtil.FIRST_FOLDER, "java/src/Datalogs");
+		dir.mkdirs(); // create the folder if it doesn't exist
 
 		int dot = fileName.lastIndexOf('.');
 		String base = (dot == -1) ? fileName : fileName.substring(0, dot);
 		String ext  = (dot == -1) ? ""       : fileName.substring(dot);
 
-		int i = 1;
-		while (f.exists()) {
-			f = new File(AppUtil.FIRST_FOLDER, base + "_" + i + ext);
-			i++;
+		File f = new File(dir, fileName);
+		for (int i = 1; f.exists(); i++) {
+			f = new File(dir, base + "_" + i + ext);
 		}
 		return f;
 	}

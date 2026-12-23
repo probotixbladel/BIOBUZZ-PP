@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.components;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.util.Constants;
+
 
 public class Detector {
     private DigitalChannel fish1;
@@ -41,17 +43,19 @@ public class Detector {
         detecting4 = !fish1.getState();
         detecting5 = !fish5.getState();
 
-        comps.telemetryM.addData("fish 1: ", !fish4.getState());
-        comps.telemetryM.addData("fish 2: ", !fish3.getState());
-        comps.telemetryM.addData("fish 3: ", !fish2.getState());
-        comps.telemetryM.addData("fish 4: ", !fish1.getState());
-        comps.telemetryM.addData("fish 5: ", !fish5.getState());
+        if (Constants.General.TELEMETRY) {
+            comps.telemetryM.addData("fish 1: ", !fish4.getState());
+            comps.telemetryM.addData("fish 2: ", !fish3.getState());
+            comps.telemetryM.addData("fish 3: ", !fish2.getState());
+            comps.telemetryM.addData("fish 4: ", !fish1.getState());
+            comps.telemetryM.addData("fish 5: ", !fish5.getState());
 
-        comps.telemetryM.addData("Detecting 1: ", detecting1);
-        comps.telemetryM.addData("Detecting 2: ", detecting2);
-        comps.telemetryM.addData("Detecting 3: ", detecting3);
-        comps.telemetryM.addData("Detecting 4: ", detecting4);
-        comps.telemetryM.addData("Detecting 5: ", detecting5);
+            comps.telemetryM.addData("Detecting 1: ", detecting1);
+            comps.telemetryM.addData("Detecting 2: ", detecting2);
+            comps.telemetryM.addData("Detecting 3: ", detecting3);
+            comps.telemetryM.addData("Detecting 4: ", detecting4);
+            comps.telemetryM.addData("Detecting 5: ", detecting5);
+        }
 
         ballNum = findBallNum();
     }

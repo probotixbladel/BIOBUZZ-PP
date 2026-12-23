@@ -81,7 +81,7 @@ public class Constants {
 
     @Configurable
     public static class Field {
-        public static Pose BLUE_STARTPOSE = new Pose(134, 84, Math.toRadians(180));
+        public static Pose BLUE_STARTPOSE = new Pose(132, 83.6, Math.toRadians(180));
         public static Pose RED_STARTPOSE = new Pose(5, 64, Math.toRadians(0));
         public static double GRAV_ACC = -9.81;
         public static double DELTA_HEIGHT = 1.2;
@@ -127,5 +127,6 @@ public class Constants {
     @Configurable
     public static class General {
         public static boolean LOGGING = false;
+        public static boolean TELEMETRY = false;
     }
 }

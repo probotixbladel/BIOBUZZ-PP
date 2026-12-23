@@ -6,7 +6,6 @@ import android.annotation.SuppressLint;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.api.PoseFactory;
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
@@ -17,10 +16,9 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import android.annotation.SuppressLint;
-
 import org.firstinspires.ftc.teamcode.components.ComponentShell;
 import org.firstinspires.ftc.teamcode.components.Storage;
+import org.firstinspires.ftc.teamcode.util.Constants;
 import org.firstinspires.ftc.teamcode.util.DriveByWire;
 
 import java.util.List;
@@ -30,6 +28,7 @@ import java.util.List;
 public class PedroTeleOp extends OpMode{
     private PoseFactory poseFac = PoseFactory.radians();
     public static boolean singlePlayer = false;
+    public boolean driveableShowcase = false;
     private Follower follower;
     private ComponentShell Comps;
     List<LynxModule> allHubs;
@@ -58,6 +57,7 @@ public class PedroTeleOp extends OpMode{
         follower.update();
         follower.update();
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
+
         alliance = data.storedAlliance;
         Comps = new ComponentShell(hardwareMap, follower, telemetryM, alliance, poseFac, singlePlayer, showcase);
         driveByWire = new DriveByWire(Comps);
@@ -106,17 +106,27 @@ public class PedroTeleOp extends OpMode{
                         ));
                 }
             }
+        } else if (driveableShowcase) {
+            double[] driveInputs = driveByWire.getScaledInputs(
+                    gamepad1.left_stick_x ,
+                    gamepad1.left_stick_y ,
+                    gamepad1.right_stick_x
+            );
+            follower.manual(
+                    -driveInputs[1]/2, -driveInputs[0]/2, -driveInputs[2]/2
+            );
         }
-        lastTime = timer.milliseconds();
         Comps.updateTeleop(gamepad1, gamepad2);
-        telemetryM.addData("looptime", timer.milliseconds() - lastTime);
-
         follower.update();
-        telemetryM.addData("teleopAl: ", alliance);
 
-
-
+        telemetryM.addData("looptime", timer.milliseconds() - lastTime);
+        lastTime = timer.milliseconds();
         telemetryM.update();
+
+        if (Constants.General.TELEMETRY) {
+            telemetryM.addData("teleopAl: ", alliance);
+
+        }
     }
 
     @Override

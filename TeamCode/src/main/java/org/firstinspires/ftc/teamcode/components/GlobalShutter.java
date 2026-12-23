@@ -53,12 +53,17 @@ public class GlobalShutter {
     }
 
     public void update() {
-        comps.telemetryM.addData("Tag pos: ", camPos);
-        comps.telemetryM.addData("hivePos: ", hive);
+        if (Constants.General.TELEMETRY) {
+            comps.telemetryM.addData("Tag pos: ", camPos);
+            comps.telemetryM.addData("hivePos: ", hive);
+        }
 
         List<AprilTagDetection> currentDetections = tagProcessor.getDetections();
-        comps.telemetryM.addData("cam", portal.getCameraState());
-        comps.telemetryM.addData("# AprilTags Detected", currentDetections.size());
+
+        if (Constants.General.TELEMETRY) {
+            comps.telemetryM.addData("cam", portal.getCameraState());
+            comps.telemetryM.addData("# AprilTags Detected", currentDetections.size());
+        }
 
         Pose sumTagPoses = new Pose(0, 0);
         int aprilTagNum = 0;
@@ -68,11 +73,13 @@ public class GlobalShutter {
         for (AprilTagDetection detection : currentDetections) {
             if (detection instanceof AprilTagClusterDetection) {
                 AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
-                comps.telemetryM.addLine(String.format("\n==== Tag Cluster (%s)", clusterDet.metadata.name));
-                comps.telemetryM.addLine(String.format("Percent tags found: %d", clusterDet.percentClusterFound));
-                comps.telemetryM.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-                comps.telemetryM.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-                comps.telemetryM.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+                if (Constants.General.TELEMETRY) {
+                    comps.telemetryM.addLine(String.format("\n==== Tag Cluster (%s)", clusterDet.metadata.name));
+                    comps.telemetryM.addLine(String.format("Percent tags found: %d", clusterDet.percentClusterFound));
+                    comps.telemetryM.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
+                    comps.telemetryM.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
+                    comps.telemetryM.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+                }
 
                 if(comps.alliance == ComponentShell.Alliance.BLUE) {
                     if (clusterDet.metadata.name.contains("BLUE")) {

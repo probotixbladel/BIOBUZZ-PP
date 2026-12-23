@@ -95,10 +95,12 @@ public class Turret {
             double turretV = (currentAngle - lastTurretAngle) / dt;
             double turretA = (turretV - lastTurretV) / dt;
 
-            comps.telemetryM.addData("TurretV: ", turretV);
-            comps.telemetryM.addData("TurretA: ", turretA);
-            comps.telemetryM.addData("turretAngle: ", currentAngle);
-            comps.telemetryM.addData("targeRel: ", targetAngle);
+            if (Constants.General.TELEMETRY) {
+                comps.telemetryM.addData("TurretV: ", turretV);
+                comps.telemetryM.addData("TurretA: ", turretA);
+                comps.telemetryM.addData("turretAngle: ", currentAngle);
+                comps.telemetryM.addData("targeRel: ", targetAngle);
+            }
 
             double target = 0;
             if (!Constants.Turret.TUNING) {
@@ -118,9 +120,6 @@ public class Turret {
                 target = tuningTarget;
             }
 
-            //double maxRatio = Math.max(Constants.Turret.RATIO_RIGHT, Constants.Turret.RATIO_LEFT);
-            //double rightScale = Constants.Turret.RATIO_RIGHT / maxRatio;   // 1.0
-            //double leftScale = Constants.Turret.RATIO_LEFT / maxRatio;    // 0.96
 
             double error = target - currentAngle;
             double v = (target - lastTarget) / dt;

@@ -55,7 +55,9 @@ public class Limelight {
             limelight.pause();
             return new double[]{tx, ty};
         }
-        telemetryM.addData("Limelight", "No detections");
+        if (Constants.General.TELEMETRY) {
+            telemetryM.addData("Limelight", "No detections");
+        }
         limelight.pause();
         return null;
     }
@@ -91,7 +93,9 @@ public class Limelight {
                 //telemetryM.addData(className, String.format("x=%.1f y=%.1f area=%.2f", x, y, area));
             }
         } else {
-            telemetryM.addData("Limelight", "No detections");
+            if (Constants.General.TELEMETRY) {
+                telemetryM.addData("Limelight", "No detections");
+            }
         }
         limelight.pause();
         return poses;
